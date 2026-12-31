@@ -1,18 +1,10 @@
-import { getStore } from './store.js';
-import { initTheme, themePicker, applyTheme } from './theme.js';
+// Ce qui est commun aux pages publiques : thème, en-tête, bouton jour/nuit, données.
+import { initTheme, canToggle, toggleMode } from './theme.js';
 import { initials, $ } from './dom.js';
 import { resolveSrc } from './media.js';
 import { fail } from './errors.js';
 
-export async function bootSite() {
-  const store = await getStore();
-  const profile = await store.getProfile();
-  initTheme(profile);
-  document.title = (profile.name || 'Portfolio') + ' · Portfolio';
-  return { store, profile };
-}
-
-// Remplit un rond/rectangle avec la photo, ou avec les initiales si pas de photo.
+// Remplit un rond avec la photo, ou avec les initiales si pas de photo.
 export async function fillAvatar(el, profile) {
   el.textContent = initials(profile.name);
   if (!profile.photo) return;
@@ -34,17 +26,21 @@ export function canRun(p) {
   return (p.mode === 'py' && !!p.code) || (p.mode === 'html' && !!p.html) || (p.mode === 'embed' && !!p.url);
 }
 
-// En-tête et pied de page communs : nom, avatar, sélecteur de thème visiteur.
+const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
+
 export function fillChrome(profile) {
-  const set = (sel, fn) => { const el = $(sel); if (el) fn(el); };
-  set('#brand-name', (el) => { el.textContent = profile.name || 'Portfolio'; });
-  set('#footer-name', (el) => { el.textContent = '© ' + new Date().getFullYear() + ' ' + (profile.name || ''); });
-  set('#avatar-s', (el) => fillAvatar(el, profile));
-  set('#theme-picker', (picker) => {
-    if (profile.visitorThemes === false) { picker.hidden = true; return; }
-    themePicker(picker, document.documentElement.getAttribute('data-theme'), (k) => {
-      applyTheme(k);
-      try { localStorage.setItem('pf:theme', k); } catch (e) { /* ignoré : le choix ne sera pas mémorisé */ }
-    });
-  });
+  initTheme(profile);
+  setText($('#brand-name'), profile.name || 'Portfolio');
+  setText($('#footer-name'), '© ' + new Date().getFullYear() + ' ' + (profile.name || ''));
+  const t = $('#mode');
+  if (t) t.hidden = !canToggle(profile);
+}
+
+// Un seul écouteur, posé une fois.
+export function bindChrome() {
+  const t = $('#mode');
+  if (!t) return;
+  const label = () => t.setAttribute('aria-label', document.documentElement.getAttribute('data-theme') === 'ciel-nuit' ? 'Passer en mode jour' : 'Passer en mode nuit');
+  label();
+  t.addEventListener('click', () => { toggleMode(); label(); });
 }

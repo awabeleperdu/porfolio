@@ -8,6 +8,9 @@ export function blankProject(over = {}) {
     categoryId: '',
     desc: '',
     role: '',
+    note: '',
+    demo: '',
+    appUrl: '',
     tags: [],
     mode: 'none', // none | py | html | embed
     code: '',
@@ -20,6 +23,7 @@ export function blankProject(over = {}) {
     featured: false,
     order: now,
     cover: '',
+    cover2: '',
     badges: [],
     badgeText: '',
     blocks: [],
@@ -35,6 +39,7 @@ export function makeBlock(type) {
     case 'title': return { id, type, text: 'Nouveau titre' };
     case 'text': return { id, type, text: 'Écris ton texte ici.' };
     case 'image': return { id, type, src: '', caption: '' };
+    case 'screens': return { id, type, items: [{ src: '', label: 'Accueil', caption: '' }] };
     case 'video': return { id, type, url: '' };
     case 'code': return { id, type, lang: 'python', code: 'print("Bonjour")' };
     case 'run': return { id, type };

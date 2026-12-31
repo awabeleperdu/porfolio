@@ -4,14 +4,53 @@ import { configured, firebaseConfig, FIREBASE_VERSION } from './firebase-config.
 import { DEFAULT_PROFILE, DEFAULT_CATEGORIES, DEFAULT_PROJECTS } from './defaults.js';
 import { compressImage } from './image.js';
 import { uid } from './dom.js';
+import { DATA_VERSION, upgradeProfile, upgradeProjects, isOldSample, newId, defaultProject } from './legacy.js';
 
 let promise = null;
 export function getStore() {
-  if (!promise) promise = (configured ? firebaseStore() : Promise.resolve(localStore()));
+  if (!promise) promise = (configured ? firebaseStore() : Promise.resolve(localStore())).then(withUpgrade);
   return promise;
 }
 
 const clean = (o) => JSON.parse(JSON.stringify(o)); // Firestore refuse les "undefined"
+// Couche commune : remplace les anciens exemples restés intacts, et ne perd jamais ton contenu.
+function withUpgrade(raw) {
+  let done = null;
+  // Avant la première écriture, on écrit pour de bon dans la base ce que le site affichait déjà.
+  const materialize = () => {
+    if (!done) {
+      done = (async () => {
+        const list = await raw.listProjects({ all: true });
+        if (!list.some(isOldSample)) return;
+        const next = upgradeProjects(list);
+        const keep = new Set(list.filter((p) => !isOldSample(p)).map((p) => p.id));
+        for (const p of next) if (!keep.has(p.id)) await raw.putProject(p);
+        for (const p of list) if (isOldSample(p) && !next.some((x) => x.id === p.id)) await raw.deleteProject(p.id);
+      })().catch((e) => { done = null; throw e; });
+    }
+    return done;
+  };
+  return {
+    ...raw,
+    async getProfile() { return upgradeProfile(await raw.getProfile()); },
+    async saveProfile(p) { await raw.saveProfile({ ...p, v: DATA_VERSION }); },
+    async listProjects(o = {}) { return upgradeProjects(await raw.listProjects(o)).filter((p) => o.all || p.visible).sort(byOrder); },
+    async getProject(id) {
+      const p = await raw.getProject(id);
+      if (p && !isOldSample(p)) return p;
+      if (p) return defaultProject(newId(id));
+      return (await raw.listProjects({ all: true })).some(isOldSample) ? defaultProject(newId(id)) : null;
+    },
+    async saveProject(p) { await materialize(); await raw.saveProject({ ...p, v: DATA_VERSION }); },
+    async deleteProject(id) { await materialize(); await raw.deleteProject(id); },
+    async exportAll() {
+      await materialize();
+      const d = await raw.exportAll();
+      return { ...d, profile: upgradeProfile(d.profile) };
+    }
+  };
+}
+
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt ?? 0) - (b.createdAt ?? 0);
 
 /* ───────────────────────── MODE LOCAL (localStorage) ───────────────────────── */
@@ -31,7 +70,7 @@ function localStore() {
   const read = (k, d) => { const v = ls.get('pf:' + k); if (v === null) return d; try { return JSON.parse(v); } catch (e) { return d; } };
   const write = (k, v) => ls.set('pf:' + k, JSON.stringify(v));
   const seed = () => {
-    write('profile', DEFAULT_PROFILE);
+    if (ls.get('pf:profile') === null) write('profile', DEFAULT_PROFILE); // un profil existant n'est jamais écrasé
     write('categories', DEFAULT_CATEGORIES);
     write('projects', DEFAULT_PROJECTS);
   };
@@ -66,7 +105,15 @@ function localStore() {
       list.push(clean({ ...p, updatedAt: Date.now() }));
       write('projects', list);
     },
+    async putProject(p) { write('projects', [...read('projects', []).filter((x) => x.id !== p.id), clean(p)]); },
     async deleteProject(id) { write('projects', read('projects', []).filter((x) => x.id !== id)); },
+
+    async listMedia() {
+      const out = [];
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('pf:media:')) { const m = JSON.parse(localStorage.getItem(k)); out.push({ id: k.slice(9), name: m.name || '', size: (m.data || '').length }); } } } catch (e) { /* stockage bloqué */ }
+      return out;
+    },
+    async deleteMedia(id) { ls.del('pf:media:' + id); },
 
     async saveMedia(file) {
       const data = await compressImage(file);
@@ -105,7 +152,7 @@ function localStore() {
   };
 }
 
-function mediaRefs(obj) {
+export function mediaRefs(obj) {
   const refs = new Set();
   const walk = (v) => {
     if (typeof v === 'string' && v.startsWith('m:')) refs.add(v.slice(2));
@@ -162,7 +209,11 @@ async function firebaseStore() {
     },
     async getProject(id) { const s = await getDoc(doc(db, 'projects', id)); return s.exists() ? { id: s.id, ...s.data() } : null; },
     async saveProject(p) { await setDoc(doc(db, 'projects', p.id), clean({ ...p, updatedAt: Date.now() })); },
+    async putProject(p) { await setDoc(doc(db, 'projects', p.id), clean(p)); },
     async deleteProject(id) { await deleteDoc(doc(db, 'projects', id)); },
+
+    async listMedia() { return (await getDocs(collection(db, 'media'))).docs.map((d) => ({ id: d.id, name: d.data().name || '', size: (d.data().data || '').length, createdAt: d.data().createdAt || 0 })); },
+    async deleteMedia(id) { await deleteDoc(doc(db, 'media', id)); },
 
     async saveMedia(file) {
       const data = await compressImage(file);
@@ -180,7 +231,8 @@ async function firebaseStore() {
 
     async seed() {
       const batch = writeBatch(db);
-      batch.set(doc(db, 'site', 'profile'), clean(DEFAULT_PROFILE));
+      const prof = await getDoc(doc(db, 'site', 'profile'));
+      if (!prof.exists()) batch.set(doc(db, 'site', 'profile'), clean(DEFAULT_PROFILE)); // un profil existant n'est jamais écrasé
       DEFAULT_CATEGORIES.forEach((c) => batch.set(doc(db, 'categories', c.id), clean(c)));
       DEFAULT_PROJECTS.forEach((p) => batch.set(doc(db, 'projects', p.id), clean(p)));
       await batch.commit();

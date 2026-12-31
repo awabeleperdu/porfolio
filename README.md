@@ -1,6 +1,6 @@
 # Portfolio
 
-Un portfolio avec un espace admin : catégories, projets, page de présentation, 6 thèmes, carte de contact qui se retourne.
+Un portfolio avec un espace admin : catégories, projets, page de présentation, 9 thèmes, carte de contact qui se retourne.
 Certains projets (Python, pages HTML) **tournent directement dans le navigateur**.
 Site statique : aucun build, il se publie tel quel sur **GitHub Pages**.
 
@@ -15,7 +15,7 @@ Site statique : aucun build, il se publie tel quel sur **GitHub Pages**.
 ├── manifest.webmanifest ← appli installable (PWA)
 ├── sw.js                ← service worker (hors connexion)
 ├── .nojekyll
-├── css/                 ← base, themes (les 6 thèmes), site, admin
+├── css/                 ← fonts, base, themes (les 9 thèmes), site, admin
 ├── js/                  ← le code
 │   └── firebase-config.js   ← LE fichier à remplir avec ta config Firebase
 ├── assets/              ← images (favicon…)
@@ -37,8 +37,21 @@ Pour tester sur ton ordinateur : `python -m http.server 8000`, puis http://local
 
 
 ## Pages
-- `index.html` accueil (intro, démo en direct, 3 projets à voir d'abord, à propos)
-- `projets.html` tous les projets (filtres)
-- `contact.html` carte + gros boutons
-- `projet.html?id=…` page d'un projet
-Sur téléphone, une barre en bas (Accueil / Projets / Contact) remplace le menu. Champs admin ajoutés : « Ce que j'ai fait » (projet), « Ce que tu cherches » et « Lien du CV » (profil). Thème par défaut : Nuit.
+
+- `index.html` : tout le portfolio sur une page (accueil, projets, comment je travaille, contact)
+- `projet.html?id=…` : la page d'un projet
+- `projets.html` et `contact.html` renvoient vers `index.html` (anciens liens)
+
+## D'où vient le contenu
+
+1. `js/defaults.js` est livré avec le site et s'affiche tout de suite. Son rendu est aussi écrit en dur dans `index.html`.
+2. `js/public.js` lit ensuite Firestore directement (sans la bibliothèque Firebase) et met la page à jour si tu as changé quelque chose.
+3. Ce que tu enregistres dans l'admin passe toujours devant. `js/legacy.js` remplace seulement les anciens textes d'exemple restés intacts.
+
+La bibliothèque Firebase n'est chargée que dans l'admin et l'éditeur. C'est ce qui rend le site rapide sur téléphone.
+
+## Garder le site lisible
+
+- Une phrase d'accueil de moins de 10 mots, et ce que tu cherches juste en dessous.
+- 3 projets mis en avant, pas plus. Les autres vont dans la liste.
+- Le jaune ne sert qu'à ce que tu cherches.

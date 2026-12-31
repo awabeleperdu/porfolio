@@ -1,4 +1,4 @@
-import { getStore } from './store.js';
+import { publicMedia } from './public.js';
 
 const cache = new Map();
 
@@ -8,7 +8,7 @@ export async function resolveSrc(src) {
   if (!String(src).startsWith('m:')) return src;
   const id = String(src).slice(2);
   if (!cache.has(id)) {
-    cache.set(id, getStore().then((s) => s.getMedia(id)).catch((e) => { cache.delete(id); throw e; }));
+    cache.set(id, publicMedia(id).catch((e) => { cache.delete(id); throw e; }));
   }
   return cache.get(id);
 }

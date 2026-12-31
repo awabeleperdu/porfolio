@@ -10,6 +10,7 @@ export const BLOCK_TYPES = [
   { t: 'title', label: 'Titre', badge: 'H' },
   { t: 'text', label: 'Texte', badge: 'Aa' },
   { t: 'image', label: 'Image', badge: 'IMG' },
+  { t: 'screens', label: 'Écrans (onglets)', badge: 'ÉCR' },
   { t: 'video', label: 'Vidéo (lien)', badge: 'VID' },
   { t: 'code', label: 'Code', badge: '</>' },
   { t: 'run', label: 'Projet exécutable', badge: 'RUN' },
@@ -66,6 +67,33 @@ export function loadImage(img, src) {
   resolveSrc(src).then((u) => { if (u) img.src = u; else fail(new Error('Image introuvable dans la base.'), 'Image manquante'); }).catch((e) => fail(e, 'Image introuvable'));
 }
 
+/* ── plusieurs captures d'écran, une à la fois ── */
+function screens(b) {
+  const items = (b.items || []).filter((x) => x.src);
+  if (!items.length) return h('div', { class: 'b-image-empty' }, 'Écrans : ajoute tes captures dans le panneau de droite');
+  const img = h('img', { decoding: 'async' });
+  const cap = h('p', { class: 'small' });
+  const tabs = h('div', { class: 'scr-tabs', role: 'group', 'aria-label': 'Choisir un écran' });
+  const box = h('div', { class: 'scr' }, items.length > 1 ? tabs : null, h('div', { class: 'scr-view' }, img));
+  img.addEventListener('load', () => box.classList.toggle('wide', img.naturalWidth > img.naturalHeight));
+  const pick = (i) => {
+    const it = items[i];
+    if (it.src.startsWith('m:')) loadImage(img, it.src); else img.src = safeUrl(it.src);
+    img.alt = 'Écran ' + (it.label || i + 1);
+    cap.textContent = it.caption || '';
+    [...tabs.children].forEach((t, k) => t.setAttribute('aria-pressed', String(k === i)));
+  };
+  items.forEach((it, i) => {
+    const t = h('button', { type: 'button', class: 'scr-tab' }, it.label || 'Écran ' + (i + 1));
+    t.addEventListener('click', () => pick(i));
+    tabs.append(t);
+  });
+  pick(0);
+  // les autres captures se préparent en fond : le changement d'onglet est immédiat
+  setTimeout(() => items.slice(1).forEach((it) => { if (!it.src.startsWith('m:')) new Image().src = it.src; }), 1200);
+  return h('div', { class: 'b-screens' }, box, cap);
+}
+
 /* ── un bloc ── */
 export function renderBlock(b, ctx = {}) {
   switch (b.type) {
@@ -79,6 +107,8 @@ export function renderBlock(b, ctx = {}) {
       loadImage(img, b.src);
       return h('figure', { class: 'b-figure' }, img, b.caption ? h('figcaption', null, b.caption) : null);
     }
+    case 'screens':
+      return screens(b);
     case 'video':
       return videoEmbed(b.url);
     case 'code': {

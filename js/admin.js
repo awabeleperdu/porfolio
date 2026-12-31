@@ -2,7 +2,7 @@ import './errors.js';
 import { h, clear, $, uid, slugify, downloadText } from './dom.js';
 import { fail, explain } from './errors.js';
 import { toast, switchEl } from './ui.js';
-import { getStore } from './store.js';
+import { getStore, mediaRefs } from './store.js';
 import { THEMES } from './theme.js';
 import { analyzeFile, MAX_DOC } from './analyze.js';
 import { markdownToBlocks } from './markdown.js';
@@ -124,11 +124,23 @@ async function projectsTab(el) {
   if (!projects.length && !cats.length) {
     el.append(h('div', { class: 'ad-card' },
       h('h2', null, 'La base est vide'),
-      h('p', { class: 'ad-sub' }, 'Charge les exemples (profil, 3 catégories, 6 projets dont 2 en Python) pour voir le site fonctionner, puis modifie-les.'),
+      h('p', { class: 'ad-sub' }, 'Recharge les projets livrés avec le site, puis modifie-les. Ton profil n’est pas touché.'),
       h('button', { type: 'button', class: 'abtn primary', onClick: async (e) => {
         e.target.disabled = true;
-        try { await store.seed(); toast('Exemples chargés'); tabReload(); } catch (ex) { e.target.disabled = false; fail(ex, 'Chargement des exemples impossible'); }
-      } }, 'Charger les exemples')));
+        try { await store.seed(); toast('Projets rechargés'); tabReload(); } catch (ex) { e.target.disabled = false; fail(ex, 'Chargement impossible'); }
+      } }, 'Recharger les projets')));
+  }
+
+  /* ce qui manque pour qu'un recruteur puisse te répondre */
+  const prof = await store.getProfile();
+  const todo = [
+    !prof.email && 'Ton e-mail : sans lui, le bouton « M’écrire » n’existe pas.',
+    !prof.cvUrl && 'Ton CV en PDF, version informatique et sans ton adresse postale.',
+    !/\d/.test(prof.seeking || '') && 'Tes dates de stage, dans « Je cherche… ».'
+  ].filter(Boolean);
+  if (todo.length) {
+    el.append(h('div', { class: 'ad-card todo-card' }, h('h2', null, 'À compléter (' + todo.length + ')'), h('ul', { class: 'todo' }, todo.map((t) => h('li', null, t))),
+      h('div', { class: 'ad-row gap' }, h('button', { type: 'button', class: 'abtn primary', onClick: () => { location.hash = '#profil'; location.reload(); } }, 'Ouvrir mon profil'))));
   }
 
   /* zone de dépôt + analyse */
@@ -287,7 +299,7 @@ async function categoriesTab(el) {
 /* ───────────── thèmes ───────────── */
 async function themesTab(el) {
   const profile = await store.getProfile();
-  el.append(head('Thèmes', 'Choisis le look du site. Les visiteurs peuvent aussi en changer si tu actives l’option.'));
+  el.append(head('Thèmes', 'Choisis le look du site.'));
   const grid = h('div', { class: 'theme-grid' });
   const paint = () => {
     clear(grid);
@@ -306,9 +318,9 @@ async function themesTab(el) {
   paint();
   el.append(grid);
   const sw = switchEl(profile.visitorThemes !== false, async (v) => {
-    try { profile.visitorThemes = v; await store.saveProfile(profile); toast(v ? 'Sélecteur affiché' : 'Sélecteur masqué'); } catch (e) { sw.setAttribute('aria-checked', String(!v)); profile.visitorThemes = !v; fail(e, 'Enregistrement impossible'); }
-  }, 'Les visiteurs peuvent changer de thème');
-  el.append(h('div', { class: 'ad-card ad-row' }, h('div', null, h('strong', null, 'Les visiteurs peuvent changer de thème'), h('p', { class: 'ad-sub' }, 'Affiche les pastilles de thème dans la barre du site.')), sw));
+    try { profile.visitorThemes = v; await store.saveProfile(profile); toast(v ? 'Bouton affiché' : 'Bouton caché'); } catch (e) { sw.setAttribute('aria-checked', String(!v)); profile.visitorThemes = !v; fail(e, 'Enregistrement impossible'); }
+  }, 'Bouton jour / nuit');
+  el.append(h('div', { class: 'ad-card ad-row' }, h('div', null, h('strong', null, 'Bouton jour / nuit'), h('p', { class: 'ad-sub' }, 'Affiché en haut du site avec les thèmes « Ciel ».')), sw));
 }
 
 /* ───────────── profil ───────────── */
@@ -364,11 +376,11 @@ async function profileTab(el) {
 
   el.append(h('section', { class: 'ad-card' },
     h('h2', null, 'Présentation'),
-    h('div', { class: 'grid2' }, text('name', 'Nom affiché'), text('role', 'Ligne sous le nom', { ph: 'Étudiant en BTS CIEL' })),
-    h('div', { class: 'grid2' }, text('headline', 'Grande phrase d’accueil'), text('highlight', 'Mots mis en couleur', { hint: 'Doit être copié exactement depuis la phrase.' })),
+    h('div', { class: 'grid2' }, text('name', 'Nom affiché'), text('role', 'Ligne sous ton nom, sur la carte', { ph: 'Étudiant en BTS CIEL' })),
+    text('headline', 'Grande phrase d’accueil', { hint: 'Une seule idée, moins de 10 mots.' }),
     text('intro', 'Phrase d’introduction', { area: true, rows: 2, hint: 'Courte et précise : ce que tu fais, avec quoi.' }),
-    text('seeking', 'Ce que tu cherches (puce sur l’accueil)', { ph: 'Un stage en développement', hint: 'Laisse vide pour ne pas l’afficher.' }),
-    text('bio', 'Bio (section À propos)', { area: true, rows: 5 })));
+    text('seeking', 'Je cherche… (le bandeau jaune)', { ph: 'un stage en informatique, du 24 mai au 2 juillet', hint: 'Ajoute tes dates : c’est la première chose qu’on veut savoir. Vide = caché.' }),
+    text('bio', 'Comment je travaille', { area: true, rows: 5 })));
 
   const cvState = h('p', { class: 'muted' });
   const cvErr = h('div', { class: 'note bad', role: 'alert', hidden: true });
@@ -415,7 +427,7 @@ async function profileTab(el) {
 
   /* sections */
   const secs = h('div');
-  [['projets', 'Projets'], ['apropos', 'À propos'], ['contact', 'Contact']].forEach(([k, label]) => {
+  [['projets', 'Projets'], ['apropos', 'Comment je travaille'], ['contact', 'Contact']].forEach(([k, label]) => {
     secs.append(h('div', { class: 'ad-row sw-row' }, h('span', null, label), switchEl(p.sections[k] !== false, (v) => { p.sections[k] = v; }, 'Afficher la section ' + label)));
   });
   el.append(h('section', { class: 'ad-card' }, h('h2', null, 'Sections visibles'), secs));
@@ -425,6 +437,8 @@ async function profileTab(el) {
     try { p.skills = p.skills.filter((s) => s.name.trim()); await store.saveProfile(p); toast('Profil enregistré'); } catch (ex) { fail(ex, 'Enregistrement impossible'); }
     e.target.disabled = false;
   } }, 'Enregistrer le profil')));
+
+  await mediaCard(el);
 
   /* sauvegarde / transmission */
   const imp = h('input', { type: 'file', accept: 'application/json,.json', id: 'imp-file', class: 'sr-only' });
@@ -451,6 +465,31 @@ async function profileTab(el) {
         e.target.disabled = false;
       } }, 'Exporter une sauvegarde'),
       h('label', { class: 'abtn ghost', for: 'imp-file' }, 'Importer une sauvegarde'), imp)));
+}
+
+/* ───────────── fichiers restés dans la base ───────────── */
+async function mediaCard(el) {
+  const box = h('section', { class: 'ad-card' }, h('h2', null, 'Fichiers envoyés'), h('p', { class: 'ad-sub' }, 'Photos et PDF gardés dans la base. Ceux qui ne servent plus restent lisibles par n’importe qui tant qu’ils ne sont pas supprimés.'));
+  el.append(box);
+  const list = h('div');
+  box.append(list);
+  const paint = async () => {
+    const [files, projects, prof] = await Promise.all([store.listMedia(), store.listProjects({ all: true }), store.getProfile()]);
+    const used = mediaRefs([projects, prof]);
+    clear(list);
+    if (!files.length) { list.append(h('p', { class: 'ad-sub' }, 'Aucun fichier.')); return; }
+    files.sort((a, b) => used.has(a.id) - used.has(b.id)).forEach((f) => {
+      const on = used.has(f.id);
+      list.append(h('div', { class: 'ad-row file-row' },
+        h('div', { class: 'grow' }, h('strong', null, f.name || f.id), h('p', { class: 'ad-sub' }, Math.max(1, Math.round((f.size * 0.75) / 1024)) + ' Ko, ' + (on ? 'utilisé sur le site' : 'inutilisé'))),
+        on ? null : h('button', { type: 'button', class: 'abtn danger', onClick: async (e) => {
+          if (!confirm('Supprimer définitivement « ' + (f.name || f.id) + ' » ?')) return;
+          e.target.disabled = true;
+          try { await store.deleteMedia(f.id); toast('Fichier supprimé'); await paint(); } catch (ex) { e.target.disabled = false; fail(ex, 'Suppression impossible'); }
+        } }, 'Supprimer')));
+    });
+  };
+  try { await paint(); } catch (e) { clear(list).append(h('div', { class: 'note bad' }, explain(e).message)); }
 }
 
 /* ───────────── aide, diagnostic, Python ───────────── */

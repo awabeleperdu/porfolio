@@ -1,4 +1,4 @@
-/* 6 thèmes. Pour en créer un : copie un bloc, change le nom et les couleurs,
+/* 9 thèmes. Pour en créer un : copie un bloc, change le nom et les couleurs,
    puis ajoute-le dans js/theme.js. */
 :root,[data-theme="pro"]{
   --bg:#f6f5f1;--bgimg:none;--bgsize:auto;--s:#ffffff;--s2:#efede6;--t:#14171f;--m:#5b6170;--faint:#c9ccd4;--hl:#1d4ed8;--l:#e0ddd3;--bw:1px;
@@ -47,3 +47,24 @@
   --sh:none;--blob:rgba(108,141,255,.08);--grad:linear-gradient(135deg,#1e3a8a,#6c8dff 70%,#a5b4fc);
   --th0:linear-gradient(135deg,#1e3a8a,#3b82f6);--th1:linear-gradient(135deg,#0f766e,#2dd4bf);--th2:linear-gradient(135deg,#7c3aed,#c084fc);--th3:linear-gradient(135deg,#b45309,#fbbf24);--th4:linear-gradient(135deg,#be123c,#fb7185);--th5:linear-gradient(135deg,#334155,#94a3b8);
 }
+
+/* Ciel : le thème du site. Un fond, une encre, et un seul jaune réservé à ce qu'Amir cherche. */
+:root{--panel:var(--s2);--bar:var(--s);--sun:var(--a);--onsun:var(--on);--card:#12295a}
+[data-theme="ciel"]{
+  --bg:#e3eef9;--bgimg:none;--s:#f5f9fd;--s2:#d3e3f3;--t:#0a1b3d;--m:#3a4d72;--faint:#8fa5c4;--hl:#0a1b3d;--l:#b4c8de;--bw:1px;
+  --a:#0a1b3d;--a2:#1d5fb8;--lc:#1b4a8a;--on:#ffffff;--pbd:#b4c8de;--r:12px;
+  --panel:#b7d3ee;--bar:#f5f9fd;--sun:#ffc94a;--onsun:#0a1b3d;--card:#12295a;
+  --f:"Atkinson Hyperlegible Next",Verdana,sans-serif;--fs:"Bricolage Grotesque","Trebuchet MS",sans-serif;--w:700;--ls:-.025em;
+  --lab:var(--f);--labtt:none;--labls:0;--sh:none;--blob:transparent;--grad:#12295a;
+  --th0:#12295a;--th1:#1b4a8a;--th2:#2a3f73;--th3:#12295a;--th4:#1b4a8a;--th5:#2a3f73;
+}
+[data-theme="ciel-nuit"]{
+  --bg:#0c1a38;--bgimg:none;--s:#122349;--s2:#1c3160;--t:#f3f8fd;--m:#b9cbe8;--faint:#5c74a5;--hl:#f3f8fd;--l:#2f4678;--bw:1px;
+  --a:#cfe3f8;--a2:#ffc94a;--lc:#b9cbe8;--on:#0a1b3d;--pbd:#2f4678;--r:12px;
+  --panel:#1a3163;--bar:#122349;--sun:#ffc94a;--onsun:#0a1b3d;--card:#1a3163;
+  --f:"Atkinson Hyperlegible Next",Verdana,sans-serif;--fs:"Bricolage Grotesque","Trebuchet MS",sans-serif;--w:700;--ls:-.025em;
+  --lab:var(--f);--labtt:none;--labls:0;--sh:none;--blob:transparent;--grad:#1a3163;
+  --th0:#1a3163;--th1:#24427f;--th2:#2f4678;--th3:#1a3163;--th4:#24427f;--th5:#2f4678;
+  color-scheme:dark;
+}
+[data-theme="verre"]{--bar:#141b31}

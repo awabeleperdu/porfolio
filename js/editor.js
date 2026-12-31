@@ -363,6 +363,9 @@ function blockPanel() {
         field('Légende', textIn(b.caption, (v) => { b.caption = v; liveBlock(b); })));
       break;
     }
+    case 'screens':
+      box.append(screensPanel(b));
+      break;
     case 'video':
       box.append(field('Lien de la vidéo', textIn(b.url, (v) => { b.url = v; liveBlock(b); }, { placeholder: 'https://youtu.be/…', type: 'url' }), 'YouTube, Vimeo ou un fichier .mp4 hébergé ailleurs.'));
       break;
@@ -397,6 +400,26 @@ function blockPanel() {
   return box;
 }
 
+// Bloc « Écrans » : une capture par onglet
+function screensPanel(b) {
+  b.items = b.items || [];
+  const list = h('div', { class: 'ed-panel' });
+  b.items.forEach((it, i) => {
+    const up = h('button', { type: 'button', class: 'abtn ghost block' }, it.src ? 'Remplacer la capture' : 'Choisir la capture');
+    up.addEventListener('click', () => pickFile('image/*', async (f) => {
+      up.disabled = true;
+      try { it.src = 'm:' + (await store.saveMedia(f)); touch(); renderAll(); toast('Capture ajoutée'); } finally { up.disabled = false; }
+    }));
+    list.append(h('div', { class: 'ad-card' },
+      field('Nom de l’onglet', textIn(it.label, (v) => { it.label = v; liveBlock(b); }, { maxlength: '20' })),
+      up,
+      field('Légende', textIn(it.caption, (v) => { it.caption = v; liveBlock(b); })),
+      h('button', { type: 'button', class: 'abtn danger', onClick: () => { b.items.splice(i, 1); touch(); renderAll(); } }, 'Retirer cet écran')));
+  });
+  list.append(h('button', { type: 'button', class: 'abtn primary block', onClick: () => { b.items.push({ src: '', label: 'Écran ' + (b.items.length + 1), caption: '' }); touch(); renderAll(); } }, 'Ajouter un écran'));
+  return list;
+}
+
 function mdPaste() {
   const a = h('textarea', { rows: 4, class: 'mono', placeholder: '# Titre\n\nTon texte en Markdown…', spellcheck: 'false' });
   const go = h('button', { type: 'button', class: 'abtn ghost block' }, 'Convertir en blocs');
@@ -426,21 +449,29 @@ function projectPanel() {
   cat.addEventListener('change', () => { p.categoryId = cat.value; touch(); });
   const tags = textIn((p.tags || []).join(', '), (v) => { p.tags = v.split(',').map((t) => t.trim()).filter(Boolean); touch(); }, { placeholder: 'python, réseau, api' });
 
+  // deuxième capture, posée à côté de la première
+  const cover2Btn = h('button', { type: 'button', class: 'abtn ghost' }, p.cover2 ? 'Changer la 2e capture' : 'Ajouter une 2e capture');
+  cover2Btn.addEventListener('click', () => pickFile('image/*', async (f) => { p.cover2 = 'm:' + (await store.saveMedia(f)); touch(); renderInspector(); toast('Capture ajoutée'); }));
+  const cover2Row = h('div', { class: 'ad-row gap' }, cover2Btn,
+    p.cover2 ? h('button', { type: 'button', class: 'abtn link', onClick: () => { p.cover2 = ''; touch(); renderInspector(); } }, 'Retirer') : null);
+
   // couverture
-  const coverBtn = h('button', { type: 'button', class: 'abtn ghost' }, p.cover ? 'Changer la couverture' : 'Choisir une couverture');
-  coverBtn.addEventListener('click', () => pickFile('image/*', async (f) => { p.cover = 'm:' + (await store.saveMedia(f)); touch(); renderInspector(); toast('Couverture ajoutée'); }));
+  const coverBtn = h('button', { type: 'button', class: 'abtn ghost' }, p.cover ? 'Changer la capture' : 'Choisir une capture');
+  coverBtn.addEventListener('click', () => pickFile('image/*', async (f) => { p.cover = 'm:' + (await store.saveMedia(f)); delete p.coverKind; touch(); renderInspector(); toast('Capture ajoutée'); }));
   const coverRow = h('div', { class: 'ad-row gap' }, coverBtn,
     p.cover ? h('button', { type: 'button', class: 'abtn link', onClick: () => { p.cover = ''; touch(); renderInspector(); } }, 'Retirer') : null);
 
   box.append(
     h('h2', { class: 'ad-h2' }, 'Le projet'),
     field('Catégorie', cat),
-    field('Description courte', areaIn(p.desc, (v) => { p.desc = v; touch(); }, 3), 'Affichée sur la carte et en haut de la page.'),
-    field('Ce que j’ai fait (une ligne)', areaIn(p.role || '', (v) => { p.role = v; touch(); }, 2), 'Ton rôle précis, affiché sur la carte. Ex. : « Écrit en Python, exécuté dans le navigateur grâce à Pyodide. »'),
-    field('Tags', tags, 'Séparés par des virgules.'),
+    field('Description courte', areaIn(p.desc, (v) => { p.desc = v; touch(); }, 3), 'Le problème, puis ce que ça change. Deux phrases maximum.'),
+    field('Petite ligne en dessous', textIn(p.note || p.role, (v) => { p.note = v; p.role = ''; touch(); }, { placeholder: 'Marche hors ligne, sans compte.' }), 'Un détail concret : techno, compte de démo…'),
+    field('Adresse de l’appli', textIn(p.appUrl, (v) => { p.appUrl = v; touch(); }, { type: 'url', placeholder: 'https://awabeleperdu.github.io/…' }), 'Affiche le bouton « Ouvrir l’appli ».'),
+    field('Compte de démo (optionnel)', textIn(p.demo, (v) => { p.demo = v; touch(); }, { placeholder: 'e-mail, mot de passe' }), 'Visible de tous : jamais ton vrai compte.'),
+    field('Fait avec', tags, 'Séparé par des virgules.'),
     badgePicker(),
-    h('div', { class: 'field' }, h('span', null, 'Image de couverture'), coverRow),
-    h('div', { class: 'ad-inline' }, switchEl(p.featured, (v) => { p.featured = v; touch(); }, 'Mettre à la une'), h('span', null, 'Mettre à la une')),
+    h('div', { class: 'field' }, h('span', null, 'Captures pour l’accueil'), coverRow, cover2Row),
+    h('div', { class: 'ad-inline' }, switchEl(p.featured, (v) => { p.featured = v; touch(); }, 'Mettre en avant'), h('span', null, 'Mettre en avant sur l’accueil (3 projets, pas plus)')),
     field('Lien du code (GitHub)', textIn(p.link, (v) => { p.link = v; touch(); }, { type: 'url', placeholder: 'https://github.com/…' })),
     h('h2', { class: 'ad-h2' }, 'Coller du Markdown'),
     mdPaste(),

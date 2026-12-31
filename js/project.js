@@ -1,71 +1,74 @@
 import './errors.js';
-import { h, clear, $ } from './dom.js';
+import { h, $, safeUrl } from './dom.js';
 import { fail } from './errors.js';
-import { bootSite, projectHref, canRun, fillChrome } from './common.js';
-import { mountTabbar } from './cards.js';
-import { renderBlocks, runnerSection, loadImage } from './render.js';
+import { projectHref, canRun, fillChrome, bindChrome } from './common.js';
+import { btn, bindActions } from './cards.js';
+import { renderBlocks, runnerSection } from './render.js';
 import { badgeRow } from './model.js';
+import { newId } from './legacy.js';
+import { live, sig } from './live.js';
 
-async function main() {
-  const params = new URLSearchParams(location.search);
-  const id = params.get('id');
-  const preview = params.get('preview') === '1';
-  const autostart = params.get('run') === '1';
-  const { store, profile } = await bootSite();
-  fillChrome(profile);
-  mountTabbar('projets');
+const params = new URLSearchParams(location.search);
+const asked = params.get('id') || '';
+const autostart = params.get('run') === '1';
+let shown = '';
 
-  const main = clear($('#main'));
-  let p = null;
-  if (id) p = await store.getProject(id);
-  if (p && !p.visible && store.mode === 'local' && !preview) p = null;
-  if (!p) {
-    document.title = 'Projet introuvable';
-    main.append(h('section', { class: 'wrap narrow' }, h('h1', { class: 'h-xl' }, 'Projet introuvable'), h('p', { class: 'lead' }, 'Ce projet n’existe pas ou n’est pas publié.'), h('p', null, h('a', { class: 'btn btn-primary', href: 'projets.html' }, 'Voir tous les projets'))));
-    return;
-  }
-  document.title = p.title + ' · ' + (profile.name || 'Portfolio');
-
-  const cats = await store.listCategories();
-  const cat = cats.find((c) => c.id === p.categoryId);
-  const links = h('div', { class: 'p-links' });
-  if (p.link) links.append(h('a', { class: 'btn btn-ghost', href: p.link, target: '_blank', rel: 'noopener noreferrer' }, 'Voir le code'));
+function view({ profile, projects }) {
+  const p = projects.find((x) => x.id === asked) || projects.find((x) => x.id === newId(asked));
+  if (!p) return null;
+  document.title = p.title + ', par ' + (profile.name || 'moi');
   const run = canRun(p);
-  const hasRunBlock = (p.blocks || []).some((b) => b.type === 'run');
-
-  const hero = h('header', { class: 'wrap p-hero' },
-    h('p', { class: 'eyebrow' }, [cat ? cat.label : '', p.mode === 'py' ? 'Python dans le navigateur' : ''].filter(Boolean).join(' · ')),
-    h('h1', { class: 'p-title' }, p.title),
-    badgeRow(p),
+  const blocks = p.blocks || [];
+  const links = [
+    p.appUrl ? btn('Ouvrir l’appli', safeUrl(p.appUrl)) : run ? h('a', { class: 'btn btn-primary', href: '#essayer' }, 'Essayer ici') : null,
+    p.link ? btn('Voir le code', safeUrl(p.link), p.appUrl || run ? 'line' : 'primary') : null
+  ].filter(Boolean);
+  const head = h('header', { class: 'wrap p-head' },
+    h('h1', null, p.title),
     p.desc ? h('p', { class: 'lead' }, p.desc) : null,
-    p.role ? h('div', { class: 'pc-role p-role' }, h('span', null, 'Ce que j’ai fait'), h('p', null, p.role)) : null,
-    h('div', { class: 'tags' }, (p.tags || []).map((t) => h('span', { class: 'tag' }, t))),
-    links);
-  if (p.cover) {
-    const img = h('img', { class: 'p-cover', alt: '' });
-    loadImage(img, p.cover);
-    hero.append(img);
-  }
-
-  const body = h('div', { class: 'wrap narrow' }, renderBlocks(p.blocks, { project: p, autostart }));
-  if (run && !hasRunBlock) body.append(h('div', { class: 'block' }, runnerSection(p, { autostart })));
-  if (!(p.blocks || []).length && !run) body.append(h('p', { class: 'muted' }, 'Cette page n’a pas encore de contenu.'));
-
-  const all = (await store.listProjects({ all: false })).filter((x) => x.visible);
-  const i = all.findIndex((x) => x.id === p.id);
-  const nav = h('nav', { class: 'wrap narrow p-nav', 'aria-label': 'Projets voisins' });
-  if (i > 0) nav.append(h('a', { class: 'p-nav-item', href: projectHref(all[i - 1]) }, h('span', { class: 'eyebrow' }, 'Précédent'), h('span', { class: 'p-nav-title' }, all[i - 1].title)));
-  if (i > -1 && i < all.length - 1) nav.append(h('a', { class: 'p-nav-item next', href: projectHref(all[i + 1]) }, h('span', { class: 'eyebrow' }, 'Suivant'), h('span', { class: 'p-nav-title' }, all[i + 1].title)));
-
-  main.append(hero, body, nav);
-  if (autostart || location.hash === '#essayer') {
-    const t = $('#essayer');
-    if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
-  }
+    links.length ? h('div', { class: 'btns' }, links) : null,
+    p.demo ? h('p', { class: 'seek' }, h('strong', null, 'Pour essayer sans compte'), h('br'), p.demo) : null,
+    badgeRow(p));
+  const body = h('div', { class: 'wrap p-body' }, renderBlocks(blocks, { project: p, autostart }));
+  if (run && !blocks.some((b) => b.type === 'run')) body.append(h('div', { class: 'block' }, runnerSection(p, { autostart })));
+  if ((p.tags || []).length) body.append(h('p', { class: 'made small' }, 'Fait avec ' + p.tags.join(', ').replace(/, ([^,]*)$/, ' et $1') + '.'));
+  const i = projects.indexOf(p);
+  const next = projects.length > 1 ? projects[(i + 1) % projects.length] : null;
+  return [head, body, next ? h('div', { class: 'wrap p-body' }, h('a', { class: 'next', href: projectHref(next) }, h('span', null, 'Projet suivant'), h('strong', null, next.title))) : null].filter(Boolean);
 }
 
-main().catch((err) => {
+const missing = () => h('header', { class: 'wrap p-head' }, h('h1', null, 'Projet introuvable'), h('p', { class: 'lead' }, 'Ce projet n’existe pas ou n’est plus publié.'), h('div', { class: 'btns' }, btn('Voir les projets', 'index.html#projets')));
+
+function goToRunner() {
+  if (!autostart && location.hash !== '#essayer') return;
+  const t = $('#essayer');
+  if (t) setTimeout(() => t.scrollIntoView({ block: 'start' }), 150);
+}
+
+function render(data, st) {
+  if (st.same) { if (!shown) { document.title = 'Projet introuvable'; $('#main').replaceChildren(missing()); } return; }
+  fillChrome(data.profile);
+  const p = data.projects.find((x) => x.id === asked) || data.projects.find((x) => x.id === newId(asked));
+  const s = p ? sig(p) : '';
+  if (s && s === shown) return; // rien n'a changé pour ce projet : on ne redessine pas
+  const v = view(data);
+  if (v) { shown = s; $('#main').replaceChildren(...v); goToRunner(); }
+  else if (!st.first) { shown = ''; document.title = 'Projet introuvable'; $('#main').replaceChildren(missing()); }
+}
+
+// Aperçu d'un brouillon depuis l'éditeur : il faut être connecté, donc on passe par Firebase.
+async function preview() {
+  const { getStore } = await import('./store.js');
+  const store = await getStore();
+  await new Promise((ok) => { const off = store.onAuth(() => { ok(); setTimeout(() => off && off(), 0); }); });
+  const [profile, project, list] = await Promise.all([store.getProfile(), store.getProject(asked), store.listProjects({ all: false })]);
+  const projects = project ? [project, ...list.filter((x) => x.id !== project.id)] : list;
+  render({ profile, projects }, { first: false });
+}
+
+bindChrome();
+bindActions();
+(params.get('preview') === '1' ? preview() : live(render, false)).catch((err) => {
   fail(err, 'La page du projet n’a pas pu charger');
-  const m = $('#main');
-  if (m) m.replaceChildren(h('p', { class: 'wrap loading' }, 'Impossible de charger ce projet : voir le message d’erreur en bas de l’écran.'));
+  if (!shown) $('#main').replaceChildren(missing());
 });
