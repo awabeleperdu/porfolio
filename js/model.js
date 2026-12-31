@@ -7,6 +7,7 @@ export function blankProject(over = {}) {
     title: 'Nouveau projet',
     categoryId: '',
     desc: '',
+    kind: '',
     role: '',
     note: '',
     demo: '',

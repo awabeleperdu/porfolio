@@ -3,7 +3,7 @@ import { h, $, safeUrl } from './dom.js';
 import { fail } from './errors.js';
 import { projectHref, canRun, fillChrome, bindChrome } from './common.js';
 import { btn, bindActions } from './cards.js';
-import { renderBlocks, runnerSection } from './render.js';
+import { renderBlock, runnerSection } from './render.js';
 import { badgeRow } from './model.js';
 import { newId } from './legacy.js';
 import { live, sig } from './live.js';
@@ -23,21 +23,34 @@ function view({ profile, projects }) {
     p.appUrl ? btn('Ouvrir l’appli', safeUrl(p.appUrl)) : run ? h('a', { class: 'btn btn-primary', href: '#essayer' }, 'Essayer ici') : null,
     p.link ? btn('Voir le code', safeUrl(p.link), p.appUrl || run ? 'line' : 'primary') : null
   ].filter(Boolean);
-  const head = h('header', { class: 'wrap p-head' },
+  const head = h('header', { class: 'zone z-ink p-head' }, h('div', { class: 'wrap' },
     h('h1', null, p.title),
+    p.kind ? h('p', { class: 'kind' }, p.kind) : null,
     p.desc ? h('p', { class: 'lead' }, p.desc) : null,
     links.length ? h('div', { class: 'btns' }, links) : null,
     p.demo ? h('p', { class: 'seek' }, h('strong', null, 'Pour essayer sans compte'), h('br'), p.demo) : null,
-    badgeRow(p));
-  const body = h('div', { class: 'wrap p-body' }, renderBlocks(blocks, { project: p, autostart }));
-  if (run && !blocks.some((b) => b.type === 'run')) body.append(h('div', { class: 'block' }, runnerSection(p, { autostart })));
-  if ((p.tags || []).length) body.append(h('p', { class: 'made small' }, 'Fait avec ' + p.tags.join(', ').replace(/, ([^,]*)$/, ' et $1') + '.'));
+    badgeRow(p)));
+
+  // chaque titre ouvre une nouvelle carte : une partie = un bloc visible
+  const wrap = h('div', { class: 'wrap parts' });
+  let part = null;
+  blocks.forEach((b) => {
+    const wide = ['image', 'screens', 'video', 'code', 'run'].includes(b.type);
+    const el = h('div', { class: 'block' }, renderBlock(b, { project: p, autostart }));
+    if (wide) { part = null; wrap.append(h('div', { class: 'part media' }, el)); return; }
+    if (b.type === 'divider') { part = null; return; }
+    if (!part || b.type === 'title') { part = h('section', { class: 'part' }); wrap.append(part); }
+    part.append(el);
+  });
+  if (run && !blocks.some((b) => b.type === 'run')) wrap.append(h('div', { class: 'part media' }, runnerSection(p, { autostart })));
+  if ((p.tags || []).length) wrap.append(h('section', { class: 'part' }, h('h2', { class: 'b-title' }, 'Fait avec'), h('p', { class: 'b-text' }, p.tags.join(', ').replace(/, ([^,]*)$/, ' et $1') + '.')));
   const i = projects.indexOf(p);
   const next = projects.length > 1 ? projects[(i + 1) % projects.length] : null;
-  return [head, body, next ? h('div', { class: 'wrap p-body' }, h('a', { class: 'next', href: projectHref(next) }, h('span', null, 'Projet suivant'), h('strong', null, next.title))) : null].filter(Boolean);
+  if (next) wrap.append(h('a', { class: 'next', href: projectHref(next) }, h('span', null, 'Projet suivant'), h('strong', null, next.title)));
+  return [head, h('div', { class: 'zone z-soft' }, wrap)];
 }
 
-const missing = () => h('header', { class: 'wrap p-head' }, h('h1', null, 'Projet introuvable'), h('p', { class: 'lead' }, 'Ce projet n’existe pas ou n’est plus publié.'), h('div', { class: 'btns' }, btn('Voir les projets', 'index.html#projets')));
+const missing = () => h('header', { class: 'zone z-ink p-head' }, h('div', { class: 'wrap' }, h('h1', null, 'Projet introuvable'), h('p', { class: 'lead' }, 'Ce projet n’existe pas ou n’est plus publié.'), h('div', { class: 'btns' }, btn('Voir les projets', 'index.html#projets'))));
 
 function goToRunner() {
   if (!autostart && location.hash !== '#essayer') return;

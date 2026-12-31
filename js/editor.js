@@ -464,7 +464,8 @@ function projectPanel() {
   box.append(
     h('h2', { class: 'ad-h2' }, 'Le projet'),
     field('Catégorie', cat),
-    field('Description courte', areaIn(p.desc, (v) => { p.desc = v; touch(); }, 3), 'Le problème, puis ce que ça change. Deux phrases maximum.'),
+    field('C’est quoi ? (3 ou 4 mots)', textIn(p.kind, (v) => { p.kind = v; touch(); }, { placeholder: 'Carnet de musculation', maxlength: '40' }), 'Affiché juste sous le nom du projet.'),
+    field('Description courte', areaIn(p.desc, (v) => { p.desc = v; touch(); }, 3), 'Une phrase, deux au maximum.'),
     field('Petite ligne en dessous', textIn(p.note || p.role, (v) => { p.note = v; p.role = ''; touch(); }, { placeholder: 'Marche hors ligne, sans compte.' }), 'Un détail concret : techno, compte de démo…'),
     field('Adresse de l’appli', textIn(p.appUrl, (v) => { p.appUrl = v; touch(); }, { type: 'url', placeholder: 'https://awabeleperdu.github.io/…' }), 'Affiche le bouton « Ouvrir l’appli ».'),
     field('Compte de démo (optionnel)', textIn(p.demo, (v) => { p.demo = v; touch(); }, { placeholder: 'e-mail, mot de passe' }), 'Visible de tous : jamais ton vrai compte.'),

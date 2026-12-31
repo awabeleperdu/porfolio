@@ -1,7 +1,7 @@
 import { h } from './dom.js';
 
 export const THEMES = {
-  ciel: { name: 'Ciel', desc: 'Le thème du site : clair, très lisible, avec un bouton jour/nuit pour les visiteurs.', bg: '#e3eef9', a: '#0a1b3d' },
+  ciel: { name: 'Ciel', desc: 'Le thème du site : clair, très lisible, avec un bouton jour/nuit pour les visiteurs.', bg: '#dde9f5', a: '#0a1b3d' },
   'ciel-nuit': { name: 'Ciel, la nuit', desc: 'Le même, en bleu nuit par défaut. Le bouton jour/nuit reste.', bg: '#0c1a38', a: '#ffc94a' },
   nuit: { name: 'Nuit', desc: 'Sombre, bleu électrique, pensé pour le téléphone.', bg: '#0b0d12', a: '#6c8dff' },
   pro: { name: 'Pro', desc: 'Clair, sobre et professionnel. Bleu profond, ombres douces.', bg: '#f6f5f1', a: '#1d4ed8' },
@@ -27,7 +27,7 @@ export function applyTheme(key, el = document.documentElement) {
   if (el.getAttribute('data-theme') !== k) el.setAttribute('data-theme', k);
   if (el === document.documentElement) {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', THEMES[k].bg);
+    if (m) m.setAttribute('content', { [DAY]: '#0a1b3d', [NIGHT]: '#070e22' }[k] || THEMES[k].bg);
   }
   return k;
 }

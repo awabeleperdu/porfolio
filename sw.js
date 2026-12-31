@@ -1,7 +1,7 @@
 // Service worker : permet d'installer le site comme une application et de l'ouvrir hors connexion.
 // Stratégie : réseau d'abord (tu vois toujours la dernière version), cache en secours si pas de réseau.
 // Les données Firebase et les ressources d'autres sites ne passent jamais par ce cache.
-const CACHE = 'portfolio-v3';
+const CACHE = 'portfolio-v4';
 const SHELL = [
   './', 'index.html', 'projet.html', 'admin.html', 'editeur.html', 'manifest.webmanifest',
   'css/fonts.css', 'css/base.css', 'css/themes.css', 'css/site.css', 'css/admin.css',

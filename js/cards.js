@@ -39,16 +39,16 @@ export function shots(p, eager) {
   return box;
 }
 
-/* un projet mis en avant sur l'accueil */
+/* un projet mis en avant : une carte, avec dans l'ordre son nom, ce que c'est, l'image, les boutons */
 export function projectRow(p, i) {
   const main = p.appUrl ? btn('Ouvrir l’appli', safeUrl(web(p.appUrl))) : canRun(p) ? btn('Lancer la démo', projectHref(p, '&run=1#essayer')) : null;
-  return h('article', { class: 'proj' + (p.cover ? '' : ' plain') },
+  return h('article', { class: 'proj' },
+    h('header', null, h('h3', null, h('a', { href: projectHref(p) }, p.title)), p.kind ? h('p', { class: 'kind' }, p.kind) : null),
     shots(p, i === 0),
     h('div', { class: 'proj-text' },
-      h('h2', null, h('a', { href: projectHref(p) }, p.title)),
       h('p', null, p.desc),
       p.note || p.role ? h('p', { class: 'small' }, p.note || p.role) : null,
-      h('div', { class: 'proj-links' }, main, h('a', { class: main ? 'txt' : 'btn btn-primary', href: projectHref(p) }, 'Voir le projet'))));
+      h('div', { class: 'btns' }, main, btn('En savoir plus', projectHref(p), main ? 'line' : 'primary'))));
 }
 
 /* les autres projets, en liste */
@@ -91,38 +91,39 @@ export function homeView({ profile: p, projects, cats }) {
   const featured = top.length ? top : projects.slice(0, 3);
   const others = projects.filter((x) => !featured.includes(x));
 
+  // chaque zone a sa couleur de fond et son grand titre
+  const zone = (cls, id, title, sub, ...kids) => h('section', { class: 'zone ' + cls, id }, h('div', { class: 'wrap' }, title ? h('div', { class: 'zone-head' }, h('h2', null, title), sub ? h('p', null, sub) : null) : null, ...kids));
+
   const seeking = String(p.seeking || '').trim().replace(/[.\s]+$/, '');
-  const hero = h('section', { class: 'wrap hero', id: 'accueil' },
+  const hero = zone('z-ink hero', 'accueil', '', '',
     h('h1', null, p.headline || p.name),
     p.intro ? h('p', { class: 'lead' }, p.intro) : null,
     seeking ? h('p', { class: 'seek' }, 'Je cherche ' + seeking.charAt(0).toLowerCase() + seeking.slice(1) + '.') : null,
     h('div', { class: 'btns' },
-      mail ? btn('M’écrire', mail[2]) : btn('Voir mes applis', '#projets'),
-      cv ? cvBtn(p, 'Voir mon CV', 'line') : mail ? btn('Voir mes applis', '#projets', 'line') : git ? btn('Mon GitHub', git[2], 'line') : null));
-
-  const projets = show.projets && projects.length ? h('section', { class: 'projs', id: 'projets', 'aria-label': 'Projets' }, featured.map(projectRow)) : null;
+      mail ? btn('M’écrire', mail[2]) : btn('Voir mes projets', '#projets'),
+      cv ? cvBtn(p, 'Voir mon CV', 'line') : mail ? btn('Voir mes projets', '#projets', 'line') : git ? btn('Mon GitHub', git[2], 'line') : null));
 
   let autres = null;
-  if (show.projets && others.length) {
+  if (others.length) {
     const used = (cats || []).filter((c) => others.some((x) => x.categoryId === c.id));
     const list = h('div', { class: 'others' }, others.map((x) => { const r = otherRow(x); r.dataset.cat = x.categoryId || ''; return r; }));
     const chips = others.length > 6 && used.length > 1 ? h('div', { class: 'chips', role: 'group', 'aria-label': 'Filtrer' }, [{ id: '', label: 'Tout' }, ...used].map((c, i) => h('button', { type: 'button', class: 'chip', 'data-act': 'filter', 'data-cat': c.id, 'aria-pressed': String(i === 0) }, c.label))) : null;
-    autres = h('section', { class: 'sec' }, h('h2', null, 'Les autres projets'), chips, list);
+    autres = h('div', { class: 'more' }, h('h3', null, 'J’ai aussi fait'), chips, list);
   }
+  const projets = show.projets && projects.length
+    ? zone('z-soft', 'projets', 'Mes projets', featured.some((x) => x.appUrl) ? 'Ils sont en ligne : ouvre-les pour essayer.' : '', h('div', { class: 'projs' }, featured.map(projectRow)), autres) : null;
 
   const face = p.photo ? h('span', { class: 'avatar avatar-m', 'aria-hidden': 'true' }) : null;
   if (face) fillAvatar(face, p);
   const skills = (p.skills || []).filter((s) => s.name);
-  const travail = show.apropos ? h('section', { class: 'sec', id: 'travail' },
-    h('div', { class: 'sec-head' }, face, h('h2', null, 'Comment je travaille')),
-    String(p.bio || '').split(/\n{2,}/).filter((t) => t.trim()).map((t) => h('p', { class: 'para' }, t.trim())),
-    skills.length ? h('dl', { class: 'skills' }, skills.map((s) => h('div', null, h('dt', null, s.name), h('dd', null, s.detail || '')))) : null) : null;
+  const travail = show.apropos ? zone('z-plain', 'travail', 'Comment je travaille', '', h('div', { class: 'work' },
+    h('div', { class: 'paras' }, face, String(p.bio || '').split(/\n{2,}/).filter((t) => t.trim()).map((t) => h('p', null, t.trim()))),
+    skills.length ? h('div', { class: 'tools' }, h('h3', null, 'Ce que j’utilise'), h('dl', { class: 'skills' }, skills.map((s) => h('div', null, h('dt', null, s.name), h('dd', null, s.detail || ''))))) : null)) : null;
 
-  const contact = show.contact ? h('section', { class: 'wrap contact', id: 'contact' },
-    h('div', { class: 'contact-card' }, flipCard(p), h('p', { class: 'small', id: 'flip-hint' }, 'Touche la carte pour la retourner')),
+  const contact = show.contact ? zone('z-ink', 'contact', 'Me contacter', '', h('div', { class: 'contact' },
+    h('div', { class: 'contact-card' }, flipCard(p), h('p', { class: 'small' }, 'Touche la carte pour la retourner')),
     h('div', { class: 'contact-side' },
-      h('h2', null, 'On en parle ?'),
-      h('div', { class: 'btns' },
+      h('div', { class: 'btns col' },
         mail ? btn('Écrire un e-mail', mail[2]) : null,
         rows.filter((r) => r !== mail && r[2]).map((r, i) => btn({ Téléphone: 'M’appeler', GitHub: 'Mon GitHub', LinkedIn: 'Mon LinkedIn' }[r[0]] || r[0], r[2], !mail && i === 0 ? 'primary' : 'line')),
         cv ? cvBtn(p, 'Mon CV', 'line') : null),
@@ -130,9 +131,9 @@ export function homeView({ profile: p, projects, cats }) {
         h('button', { type: 'button', class: 'txt', 'data-act': 'share' }, 'Partager ce portfolio'),
         h('button', { type: 'button', class: 'txt', 'data-act': 'qr', 'aria-expanded': 'false' }, 'Afficher le QR code')),
       h('p', { class: 'small', id: 'share-note', role: 'status', hidden: true }),
-      h('div', { class: 'qr', id: 'qr', hidden: true, role: 'img', 'aria-label': 'QR code du portfolio' }))) : null;
+      h('div', { class: 'qr', id: 'qr', hidden: true, role: 'img', 'aria-label': 'QR code du portfolio' })))) : null;
 
-  return [hero, projets, autres || travail ? h('div', { class: 'wrap duo' }, autres, travail) : null, contact].filter(Boolean);
+  return [hero, projets, travail, contact].filter(Boolean);
 }
 
 /* ── actions (un seul écouteur pour toute la page : marche aussi sur le HTML déjà présent) ── */
@@ -153,7 +154,7 @@ const ACTIONS = {
   },
   filter(b) {
     b.parentElement.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
-    b.closest('.sec').querySelectorAll('.other').forEach((o) => { o.hidden = !!b.dataset.cat && o.dataset.cat !== b.dataset.cat; });
+    b.closest('.more').querySelectorAll('.other').forEach((o) => { o.hidden = !!b.dataset.cat && o.dataset.cat !== b.dataset.cat; });
   },
   async share() {
     const url = siteUrl();

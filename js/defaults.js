@@ -6,8 +6,8 @@ export const DEFAULT_PROFILE = {
   headline: 'Quand une appli me manque, je la construis.',
   seeking: 'un stage en informatique, en Île-de-France',
   cvUrl: '',
-  intro: 'Étudiant en BTS CIEL (cybersécurité, informatique et réseaux). Mes applis sont en ligne et s’ouvrent en un clic.',
-  bio: 'Je code avec une IA et je ne le cache pas. Je décide de ce que l’appli doit faire, je la teste sur mon téléphone, et je cherche d’où vient le problème quand ça casse.',
+  intro: 'Je m’appelle Amir, je suis étudiant en BTS CIEL : cybersécurité, informatique et réseaux.',
+  bio: 'Je code avec une IA et je ne le cache pas.\n\nJe décide de ce que l’appli doit faire, je la teste sur mon téléphone, et je cherche d’où vient le problème quand ça casse.',
   photo: '',
   email: '',
   github: 'https://github.com/awabeleperdu',
@@ -16,7 +16,7 @@ export const DEFAULT_PROFILE = {
   cardCode: '031',
   skills: [
     { name: 'JavaScript', detail: 'toutes mes applis' },
-    { name: 'HTML et CSS', detail: 'pages et mises en page' },
+    { name: 'HTML et CSS', detail: 'mises en page' },
     { name: 'Firebase', detail: 'comptes et données' },
     { name: 'Python', detail: 'les bases' },
     { name: 'Linux et Bash', detail: 'en TP au BTS' },
@@ -34,15 +34,15 @@ export const DEFAULT_CATEGORIES = [
 ];
 
 const at = 1798758000000;
-const base = { v: 3, role: '', note: '', demo: '', tags: [], mode: 'none', code: '', inputs: '', html: '', url: '', sameOrigin: false, appUrl: '', link: '', visible: true, featured: false, cover: '', cover2: '', badges: [], badgeText: '', createdAt: at, updatedAt: at };
+const base = { v: 3, kind: '', role: '', note: '', demo: '', tags: [], mode: 'none', code: '', inputs: '', html: '', url: '', sameOrigin: false, appUrl: '', link: '', visible: true, featured: false, cover: '', cover2: '', badges: [], badgeText: '', createdAt: at, updatedAt: at };
 const T = (id, text) => ({ id, type: 'title', text });
 const P = (id, text) => ({ id, type: 'text', text });
 
 export const DEFAULT_PROJECTS = [
   {
     ...base, id: 'stride-me', title: 'Stride Me', categoryId: 'web', order: 1, featured: true,
-    desc: 'Les applis de musculation étaient pleines de pubs et d’abonnements. La mienne réorganise tout le planning quand je décale une séance.',
-    note: 'JavaScript et Firebase, avec un compte de démo prêt à l’emploi.',
+    kind: 'Carnet de musculation',
+    desc: 'Je décale une séance, tout le planning se réorganise. Sans pub ni abonnement.',
     demo: 'demo@stride-me.app, mot de passe stridemedemo',
     appUrl: 'https://awabeleperdu.github.io/Stride-Me/', link: 'https://github.com/awabeleperdu/Stride-Me',
     cover: 'assets/projets/stride-home.webp', cover2: 'assets/projets/stride-progress.webp',
@@ -64,8 +64,8 @@ export const DEFAULT_PROJECTS = [
   },
   {
     ...base, id: 'docline', title: 'Docline', categoryId: 'outils', order: 2, featured: true,
-    desc: 'Mes comptes rendus de TP, sans me battre avec Word. Je colle l’énoncé et le terminal, Docline numérote et exporte en PDF ou en Word.',
-    note: 'Marche hors ligne, même depuis une clé USB.',
+    kind: 'Comptes rendus de TP',
+    desc: 'Je colle l’énoncé et le terminal, Docline fait la mise en page et sort un PDF ou un Word.',
     appUrl: 'https://awabeleperdu.github.io/docline/', link: 'https://github.com/awabeleperdu/docline',
     cover: 'assets/projets/docline.webp', coverKind: 'wide',
     tags: ['JavaScript', 'PWA', 'GitHub Pages'],
@@ -78,8 +78,8 @@ export const DEFAULT_PROJECTS = [
   },
   {
     ...base, id: 'lecture', title: 'Lecture', categoryId: 'web', order: 3, featured: true,
-    desc: 'Mes livres et mes scans sur le téléphone. Je reprends exactement là où je me suis arrêté.',
-    note: 'S’installe comme une appli, sans compte.',
+    kind: 'Lecteur de livres et de scans',
+    desc: 'Mes livres sur mon téléphone, et je reprends exactement là où je me suis arrêté.',
     appUrl: 'https://awabeleperdu.github.io/EPUB/', link: 'https://github.com/awabeleperdu/EPUB',
     cover: 'assets/projets/lecture.webp',
     tags: ['JavaScript', 'PWA', 'GitHub Pages'],
@@ -92,7 +92,7 @@ export const DEFAULT_PROJECTS = [
   },
   {
     ...base, id: 'ma-journee', title: 'Ma journée', categoryId: 'outils', order: 4,
-    desc: 'Mes tâches et mes révisions, avec mon emploi du temps Pronote récupéré toutes les heures',
+    desc: 'Mes tâches et mon emploi du temps Pronote, au même endroit',
     link: 'https://github.com/awabeleperdu/ma-journee',
     tags: ['JavaScript', 'Firebase', 'GitHub Actions'],
     blocks: [
