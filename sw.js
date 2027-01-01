@@ -1,14 +1,14 @@
 // Service worker : permet d'installer le site comme une application et de l'ouvrir hors connexion.
 // Stratégie : réseau d'abord (tu vois toujours la dernière version), cache en secours si pas de réseau.
 // Les données Firebase et les ressources d'autres sites ne passent jamais par ce cache.
-const CACHE = 'portfolio-v4';
+const CACHE = 'portfolio-v5';
 const SHELL = [
   './', 'index.html', 'projet.html', 'admin.html', 'editeur.html', 'manifest.webmanifest',
   'css/fonts.css', 'css/base.css', 'css/themes.css', 'css/site.css', 'css/admin.css',
-  'js/admin.js', 'js/vendor/qrcode.js', 'js/cards.js', 'js/legacy.js', 'js/live.js', 'js/public.js', 'js/analyze.js', 'js/common.js', 'js/defaults.js', 'js/dom.js', 'js/editor.js', 'js/errors.js',
+  'js/admin.js', 'js/vendor/qrcode.js', 'js/cards.js', 'js/legacy.js', 'js/live.js', 'js/wallet.js', 'js/public.js', 'js/analyze.js', 'js/common.js', 'js/defaults.js', 'js/dom.js', 'js/editor.js', 'js/errors.js',
   'js/firebase-config.js', 'js/image.js', 'js/markdown.js', 'js/media.js', 'js/model.js', 'js/project.js', 'js/pwa.js',
   'js/render.js', 'js/runner.js', 'js/site.js', 'js/store.js', 'js/theme.js', 'js/ui.js',
-  'assets/fonts/bricolage.woff2', 'assets/fonts/atkinson-next.woff2',
+  'assets/fonts/sora.woff2', 'assets/fonts/figtree.woff2',
   'assets/projets/stride-home.webp', 'assets/projets/stride-progress.webp', 'assets/projets/docline.webp', 'assets/projets/lecture.webp',
   'assets/favicon.svg', 'assets/icon-192.png', 'assets/icon-512.png'
 ];

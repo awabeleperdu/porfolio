@@ -1,5 +1,5 @@
-// Ce qui est commun aux pages publiques : thème, en-tête, bouton jour/nuit, données.
-import { initTheme, canToggle, toggleMode } from './theme.js';
+// Ce qui est commun aux pages publiques.
+import { initTheme } from './theme.js';
 import { initials, $ } from './dom.js';
 import { resolveSrc } from './media.js';
 import { fail } from './errors.js';
@@ -30,17 +30,5 @@ const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t;
 
 export function fillChrome(profile) {
   initTheme(profile);
-  setText($('#brand-name'), profile.name || 'Portfolio');
   setText($('#footer-name'), '© ' + new Date().getFullYear() + ' ' + (profile.name || ''));
-  const t = $('#mode');
-  if (t) t.hidden = !canToggle(profile);
-}
-
-// Un seul écouteur, posé une fois.
-export function bindChrome() {
-  const t = $('#mode');
-  if (!t) return;
-  const label = () => t.setAttribute('aria-label', document.documentElement.getAttribute('data-theme') === 'ciel-nuit' ? 'Passer en mode jour' : 'Passer en mode nuit');
-  label();
-  t.addEventListener('click', () => { toggleMode(); label(); });
 }

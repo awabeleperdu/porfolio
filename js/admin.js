@@ -299,7 +299,7 @@ async function categoriesTab(el) {
 /* ───────────── thèmes ───────────── */
 async function themesTab(el) {
   const profile = await store.getProfile();
-  el.append(head('Thèmes', 'Choisis le look du site.'));
+  el.append(head('Thèmes', 'Le thème change le fond et les polices. La couleur de chaque carte se règle dans le projet.'));
   const grid = h('div', { class: 'theme-grid' });
   const paint = () => {
     clear(grid);
@@ -317,10 +317,6 @@ async function themesTab(el) {
   };
   paint();
   el.append(grid);
-  const sw = switchEl(profile.visitorThemes !== false, async (v) => {
-    try { profile.visitorThemes = v; await store.saveProfile(profile); toast(v ? 'Bouton affiché' : 'Bouton caché'); } catch (e) { sw.setAttribute('aria-checked', String(!v)); profile.visitorThemes = !v; fail(e, 'Enregistrement impossible'); }
-  }, 'Bouton jour / nuit');
-  el.append(h('div', { class: 'ad-card ad-row' }, h('div', null, h('strong', null, 'Bouton jour / nuit'), h('p', { class: 'ad-sub' }, 'Affiché en haut du site avec les thèmes « Ciel ».')), sw));
 }
 
 /* ───────────── profil ───────────── */
@@ -376,10 +372,10 @@ async function profileTab(el) {
 
   el.append(h('section', { class: 'ad-card' },
     h('h2', null, 'Présentation'),
-    h('div', { class: 'grid2' }, text('name', 'Nom affiché'), text('role', 'Ligne sous ton nom, sur la carte', { ph: 'Étudiant en BTS CIEL' })),
+    h('div', { class: 'grid2' }, text('name', 'Nom affiché'), text('role', 'Ligne sous ton nom', { ph: 'Étudiant en BTS CIEL' })),
     text('headline', 'Grande phrase d’accueil', { hint: 'Une seule idée, moins de 10 mots.' }),
     text('intro', 'Phrase d’introduction', { area: true, rows: 2, hint: 'Courte et précise : ce que tu fais, avec quoi.' }),
-    text('seeking', 'Je cherche… (le bandeau jaune)', { ph: 'un stage en informatique, du 24 mai au 2 juillet', hint: 'Ajoute tes dates : c’est la première chose qu’on veut savoir. Vide = caché.' }),
+    text('seeking', 'Je cherche… (sur ta carte bleue)', { ph: 'un stage en informatique, du 24 mai au 2 juillet', hint: 'Ajoute tes dates : c’est la première chose qu’on veut savoir. Vide = caché.' }),
     text('bio', 'Comment je travaille', { area: true, rows: 5 })));
 
   const cvState = h('p', { class: 'muted' });

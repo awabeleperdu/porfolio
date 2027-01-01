@@ -1,8 +1,7 @@
 import { h } from './dom.js';
 
 export const THEMES = {
-  ciel: { name: 'Ciel', desc: 'Le thème du site : clair, très lisible, avec un bouton jour/nuit pour les visiteurs.', bg: '#dde9f5', a: '#0a1b3d' },
-  'ciel-nuit': { name: 'Ciel, la nuit', desc: 'Le même, en bleu nuit par défaut. Le bouton jour/nuit reste.', bg: '#0c1a38', a: '#ffc94a' },
+  noir: { name: 'Noir', desc: 'Le thème du site : fond noir, et chaque carte apporte sa couleur.', bg: '#000000', a: '#2350e8' },
   nuit: { name: 'Nuit', desc: 'Sombre, bleu électrique, pensé pour le téléphone.', bg: '#0b0d12', a: '#6c8dff' },
   pro: { name: 'Pro', desc: 'Clair, sobre et professionnel. Bleu profond, ombres douces.', bg: '#f6f5f1', a: '#1d4ed8' },
   minuit: { name: 'Minuit', desc: 'Sombre et net, accent menthe.', bg: '#09090b', a: '#5eead4' },
@@ -11,9 +10,7 @@ export const THEMES = {
   brut: { name: 'Brut', desc: 'Jaune, bordures épaisses, ombres dures.', bg: '#ffe14d', a: '#ff6fa5' },
   neon: { name: 'Néon', desc: 'Nuit violette, grille et lueurs fuchsia.', bg: '#07040f', a: '#e879f9' }
 };
-const DAY = 'ciel';
-const NIGHT = 'ciel-nuit';
-const paired = (k) => k === DAY || k === NIGHT;
+const BASE = 'noir';
 
 // Les anciens thèmes utilisent des polices Google : on ne les charge que s'ils servent.
 function loadOldFonts() {
@@ -22,36 +19,18 @@ function loadOldFonts() {
 }
 
 export function applyTheme(key, el = document.documentElement) {
-  const k = THEMES[key] ? key : DAY;
-  if (!paired(k)) loadOldFonts();
+  const k = THEMES[key] ? key : BASE;
+  if (k !== BASE) loadOldFonts();
   if (el.getAttribute('data-theme') !== k) el.setAttribute('data-theme', k);
   if (el === document.documentElement) {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', { [DAY]: '#0a1b3d', [NIGHT]: '#070e22' }[k] || THEMES[k].bg);
+    if (m) m.setAttribute('content', THEMES[k].bg);
   }
   return k;
 }
 
-// Thème du site = celui choisi dans l'admin ; avec « Ciel », le visiteur peut passer en jour ou en nuit.
-export function initTheme(profile) {
-  let key = THEMES[profile.theme] ? profile.theme : DAY;
-  if (paired(key) && profile.visitorThemes !== false) {
-    try {
-      const v = localStorage.getItem('pf:mode');
-      if (v) key = v === 'nuit' ? NIGHT : DAY;
-    } catch (e) { /* stockage bloqué : on garde le thème du site */ }
-  }
-  return applyTheme(key);
-}
-
-export const canToggle = (profile) => profile.visitorThemes !== false && paired(document.documentElement.getAttribute('data-theme'));
-
-export function toggleMode() {
-  const night = document.documentElement.getAttribute('data-theme') !== NIGHT;
-  applyTheme(night ? NIGHT : DAY);
-  try { localStorage.setItem('pf:mode', night ? 'nuit' : 'jour'); } catch (e) { /* le choix ne sera pas retenu */ }
-  return night;
-}
+// Le thème change le fond de la page et les polices ; les cartes gardent leurs couleurs.
+export const initTheme = (profile) => applyTheme(profile.theme);
 
 export function themeDot(key, on) {
   const t = THEMES[key];

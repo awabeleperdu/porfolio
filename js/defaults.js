@@ -22,7 +22,7 @@ export const DEFAULT_PROFILE = {
     { name: 'Linux et Bash', detail: 'en TP au BTS' },
     { name: 'PHP', detail: 'en cours au BTS' }
   ],
-  theme: 'ciel',
+  theme: 'noir',
   visitorThemes: true,
   sections: { projets: true, apropos: true, contact: true }
 };
@@ -34,13 +34,13 @@ export const DEFAULT_CATEGORIES = [
 ];
 
 const at = 1798758000000;
-const base = { v: 3, kind: '', role: '', note: '', demo: '', tags: [], mode: 'none', code: '', inputs: '', html: '', url: '', sameOrigin: false, appUrl: '', link: '', visible: true, featured: false, cover: '', cover2: '', badges: [], badgeText: '', createdAt: at, updatedAt: at };
+const base = { v: 3, kind: '', color: '', role: '', note: '', demo: '', tags: [], mode: 'none', code: '', inputs: '', html: '', url: '', sameOrigin: false, appUrl: '', link: '', visible: true, featured: false, cover: '', cover2: '', badges: [], badgeText: '', createdAt: at, updatedAt: at };
 const T = (id, text) => ({ id, type: 'title', text });
 const P = (id, text) => ({ id, type: 'text', text });
 
 export const DEFAULT_PROJECTS = [
   {
-    ...base, id: 'stride-me', title: 'Stride Me', categoryId: 'web', order: 1, featured: true,
+    ...base, id: 'stride-me', color: '#19d3dc', title: 'Stride Me', categoryId: 'web', order: 1, featured: true,
     kind: 'Carnet de musculation',
     desc: 'Je décale une séance, tout le planning se réorganise. Sans pub ni abonnement.',
     demo: 'demo@stride-me.app, mot de passe stridemedemo',
@@ -63,7 +63,7 @@ export const DEFAULT_PROJECTS = [
     ]
   },
   {
-    ...base, id: 'docline', title: 'Docline', categoryId: 'outils', order: 2, featured: true,
+    ...base, id: 'docline', color: '#3ddc84', title: 'Docline', categoryId: 'outils', order: 2, featured: true,
     kind: 'Comptes rendus de TP',
     desc: 'Je colle l’énoncé et le terminal, Docline fait la mise en page et sort un PDF ou un Word.',
     appUrl: 'https://awabeleperdu.github.io/docline/', link: 'https://github.com/awabeleperdu/docline',
@@ -77,8 +77,8 @@ export const DEFAULT_PROJECTS = [
     ]
   },
   {
-    ...base, id: 'lecture', title: 'Lecture', categoryId: 'web', order: 3, featured: true,
-    kind: 'Lecteur de livres et de scans',
+    ...base, id: 'lecture', color: '#6248f0', title: 'Lecture', categoryId: 'web', order: 3, featured: true,
+    kind: 'Livres et scans',
     desc: 'Mes livres sur mon téléphone, et je reprends exactement là où je me suis arrêté.',
     appUrl: 'https://awabeleperdu.github.io/EPUB/', link: 'https://github.com/awabeleperdu/EPUB',
     cover: 'assets/projets/lecture.webp',
@@ -91,8 +91,9 @@ export const DEFAULT_PROJECTS = [
     ]
   },
   {
-    ...base, id: 'ma-journee', title: 'Ma journée', categoryId: 'outils', order: 4,
-    desc: 'Mes tâches et mon emploi du temps Pronote, au même endroit',
+    ...base, id: 'ma-journee', color: '#ff8a5c', title: 'Ma journée', categoryId: 'outils', order: 4,
+    kind: 'Tâches et emploi du temps',
+    desc: 'Mes tâches et mon emploi du temps Pronote, au même endroit.',
     link: 'https://github.com/awabeleperdu/ma-journee',
     tags: ['JavaScript', 'Firebase', 'GitHub Actions'],
     blocks: [
@@ -102,8 +103,9 @@ export const DEFAULT_PROJECTS = [
     ]
   },
   {
-    ...base, id: 'family-clean-hub', title: 'Family Clean Hub', categoryId: 'web', order: 5,
-    desc: 'Le ménage de la famille, réparti chacun son tour',
+    ...base, id: 'family-clean-hub', color: '#ff9ccf', title: 'Family Clean Hub', categoryId: 'web', order: 5,
+    kind: 'Ménage en famille',
+    desc: 'Le ménage de la famille, réparti chacun son tour.',
     tags: ['HTML', 'JavaScript'],
     blocks: [
       T('b1', 'Le problème'), P('b2', 'À la maison, il fallait toujours se demander à qui c’était le tour.'),
@@ -111,8 +113,9 @@ export const DEFAULT_PROJECTS = [
     ]
   },
   {
-    ...base, id: 'ultron', title: 'ULTRON', categoryId: 'ecole', order: 6,
-    desc: 'Un robot qui repère une balle, projet de NSI au lycée',
+    ...base, id: 'ultron', color: '#c7f04a', title: 'ULTRON', categoryId: 'ecole', order: 6,
+    kind: 'Projet de NSI au lycée',
+    desc: 'Un robot qui repère une balle.',
     tags: ['Python'],
     blocks: [
       T('b1', 'Le projet'), P('b2', 'Un robot qui détecte une balle, avec une page web pour suivre ce qu’il voit. C’était mon projet de NSI en terminale.'),

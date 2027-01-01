@@ -1,10 +1,9 @@
 import './errors.js';
 import { h, $, safeUrl } from './dom.js';
 import { fail } from './errors.js';
-import { projectHref, canRun, fillChrome, bindChrome } from './common.js';
-import { btn, bindActions } from './cards.js';
-import { renderBlock, runnerSection } from './render.js';
-import { badgeRow } from './model.js';
+import { canRun, fillChrome } from './common.js';
+import { btn, bindActions, paint, projectBody, tone } from './cards.js';
+import { runnerSection } from './render.js';
 import { newId } from './legacy.js';
 import { live, sig } from './live.js';
 
@@ -13,44 +12,20 @@ const asked = params.get('id') || '';
 const autostart = params.get('run') === '1';
 let shown = '';
 
+const sheet = (t, title, kind, ...kids) => h('article', { class: 'wcard sheet', style: t.style }, h('header', { class: 'wtop' }, h('span', { class: 'wname' }, h('h1', null, title), kind ? h('span', null, kind) : null)), h('div', { class: 'wbody' }, ...kids));
+
 function view({ profile, projects }) {
   const p = projects.find((x) => x.id === asked) || projects.find((x) => x.id === newId(asked));
   if (!p) return null;
   document.title = p.title + ', par ' + (profile.name || 'moi');
   const run = canRun(p);
-  const blocks = p.blocks || [];
-  const links = [
-    p.appUrl ? btn('Ouvrir l’appli', safeUrl(p.appUrl)) : run ? h('a', { class: 'btn btn-primary', href: '#essayer' }, 'Essayer ici') : null,
-    p.link ? btn('Voir le code', safeUrl(p.link), p.appUrl || run ? 'line' : 'primary') : null
+  return [
+    sheet(tone(paint(projects)[p.id]), p.title, p.kind, projectBody(p, true)),
+    run ? h('div', { class: 'run-zone' }, runnerSection(p, { autostart })) : null
   ].filter(Boolean);
-  const head = h('header', { class: 'zone z-ink p-head' }, h('div', { class: 'wrap' },
-    h('h1', null, p.title),
-    p.kind ? h('p', { class: 'kind' }, p.kind) : null,
-    p.desc ? h('p', { class: 'lead' }, p.desc) : null,
-    links.length ? h('div', { class: 'btns' }, links) : null,
-    p.demo ? h('p', { class: 'seek' }, h('strong', null, 'Pour essayer sans compte'), h('br'), p.demo) : null,
-    badgeRow(p)));
-
-  // chaque titre ouvre une nouvelle carte : une partie = un bloc visible
-  const wrap = h('div', { class: 'wrap parts' });
-  let part = null;
-  blocks.forEach((b) => {
-    const wide = ['image', 'screens', 'video', 'code', 'run'].includes(b.type);
-    const el = h('div', { class: 'block' }, renderBlock(b, { project: p, autostart }));
-    if (wide) { part = null; wrap.append(h('div', { class: 'part media' }, el)); return; }
-    if (b.type === 'divider') { part = null; return; }
-    if (!part || b.type === 'title') { part = h('section', { class: 'part' }); wrap.append(part); }
-    part.append(el);
-  });
-  if (run && !blocks.some((b) => b.type === 'run')) wrap.append(h('div', { class: 'part media' }, runnerSection(p, { autostart })));
-  if ((p.tags || []).length) wrap.append(h('section', { class: 'part' }, h('h2', { class: 'b-title' }, 'Fait avec'), h('p', { class: 'b-text' }, p.tags.join(', ').replace(/, ([^,]*)$/, ' et $1') + '.')));
-  const i = projects.indexOf(p);
-  const next = projects.length > 1 ? projects[(i + 1) % projects.length] : null;
-  if (next) wrap.append(h('a', { class: 'next', href: projectHref(next) }, h('span', null, 'Projet suivant'), h('strong', null, next.title)));
-  return [head, h('div', { class: 'zone z-soft' }, wrap)];
 }
 
-const missing = () => h('header', { class: 'zone z-ink p-head' }, h('div', { class: 'wrap' }, h('h1', null, 'Projet introuvable'), h('p', { class: 'lead' }, 'Ce projet n’existe pas ou n’est plus publié.'), h('div', { class: 'btns' }, btn('Voir les projets', 'index.html#projets'))));
+const missing = () => sheet(tone('#ececf1'), 'Projet introuvable', '', h('p', { class: 'say' }, 'Ce projet n’existe pas ou n’est plus publié.'), h('div', { class: 'btns' }, btn('Voir toutes les cartes', 'index.html')));
 
 function goToRunner() {
   if (!autostart && location.hash !== '#essayer') return;
@@ -79,7 +54,6 @@ async function preview() {
   render({ profile, projects }, { first: false });
 }
 
-bindChrome();
 bindActions();
 (params.get('preview') === '1' ? preview() : live(render, false)).catch((err) => {
   fail(err, 'La page du projet n’a pas pu charger');

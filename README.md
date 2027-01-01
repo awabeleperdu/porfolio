@@ -1,6 +1,7 @@
 # Portfolio
 
-Un portfolio avec un espace admin : catégories, projets, page de présentation, 9 thèmes, carte de contact qui se retourne.
+Un portfolio en forme de portefeuille : une carte de couleur par projet, une pour moi, une pour me contacter. On touche une carte, elle s'ouvre en grand.
+Un espace admin permet de changer les textes, les projets, les couleurs et le CV.
 Certains projets (Python, pages HTML) **tournent directement dans le navigateur**.
 Site statique : aucun build, il se publie tel quel sur **GitHub Pages**.
 
@@ -15,7 +16,7 @@ Site statique : aucun build, il se publie tel quel sur **GitHub Pages**.
 ├── manifest.webmanifest ← appli installable (PWA)
 ├── sw.js                ← service worker (hors connexion)
 ├── .nojekyll
-├── css/                 ← fonts, base, themes (les 9 thèmes), site, admin
+├── css/                 ← fonts, base, themes, site, admin
 ├── js/                  ← le code
 │   └── firebase-config.js   ← LE fichier à remplir avec ta config Firebase
 ├── assets/              ← images (favicon…)
@@ -38,8 +39,8 @@ Pour tester sur ton ordinateur : `python -m http.server 8000`, puis http://local
 
 ## Pages
 
-- `index.html` : tout le portfolio sur une page (accueil, projets, comment je travaille, contact)
-- `projet.html?id=…` : la page d'un projet
+- `index.html` : le portefeuille. Chaque carte a son lien direct (`#docline`, `#contact`…) et le bouton Retour la referme
+- `projet.html?id=…` : la page d'un projet, avec la zone d'essai pour ceux qui tournent dans le navigateur
 - `projets.html` et `contact.html` renvoient vers `index.html` (anciens liens)
 
 ## D'où vient le contenu
@@ -52,6 +53,9 @@ La bibliothèque Firebase n'est chargée que dans l'admin et l'éditeur. C'est c
 
 ## Garder le site lisible
 
-- Une phrase d'accueil de moins de 10 mots, et ce que tu cherches juste en dessous.
-- 3 projets mis en avant, pas plus. Les autres vont dans la liste.
-- Le jaune ne sert qu'à ce que tu cherches.
+- Une phrase d'accueil de moins de 10 mots. Ce que tu cherches s'affiche sur la carte bleue.
+- 3 projets mis en avant, une carte chacun. Les autres vont dans « Mes autres projets ».
+- Une couleur par appli (Admin → projet → Couleur de la carte). Le bleu est pris par ta carte, le jaune par le contact.
+- Une phrase par projet sur la carte. Le reste va dans les lignes à déplier : chaque bloc « Titre » en crée une.
+
+Le code du portefeuille : `js/cards.js` (contenu des cartes), `js/wallet.js` (ouverture et fermeture), `css/site.css`.

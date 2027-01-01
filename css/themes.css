@@ -1,4 +1,4 @@
-/* 9 thèmes. Pour en créer un : copie un bloc, change le nom et les couleurs,
+/* 8 thèmes. Pour en créer un : copie un bloc, change le nom et les couleurs,
    puis ajoute-le dans js/theme.js. */
 :root,[data-theme="pro"]{
   --bg:#f6f5f1;--bgimg:none;--bgsize:auto;--s:#ffffff;--s2:#efede6;--t:#14171f;--m:#5b6170;--faint:#c9ccd4;--hl:#1d4ed8;--l:#e0ddd3;--bw:1px;
@@ -48,27 +48,12 @@
   --th0:linear-gradient(135deg,#1e3a8a,#3b82f6);--th1:linear-gradient(135deg,#0f766e,#2dd4bf);--th2:linear-gradient(135deg,#7c3aed,#c084fc);--th3:linear-gradient(135deg,#b45309,#fbbf24);--th4:linear-gradient(135deg,#be123c,#fb7185);--th5:linear-gradient(135deg,#334155,#94a3b8);
 }
 
-/* Ciel : le thème du site. Un fond, une encre, et un seul jaune réservé à ce qu'Amir cherche. */
-:root{--soft:var(--s2);--panel:var(--s2);--bar:var(--s);--sun:var(--a);--onsun:var(--on);--card:#12295a}
-[data-theme="ciel"]{
-  --bg:#ffffff;--bgimg:none;--s:#ffffff;--s2:#e6eff8;--t:#0a1b3d;--m:#33456a;--faint:#8fa5c4;--hl:#0a1b3d;--l:#c3d2e3;--bw:1px;
-  --a:#0a1b3d;--a2:#1d5fb8;--lc:#1b4a8a;--on:#ffffff;--pbd:#b4c8de;--r:12px;
-  --panel:#c4dbf1;--bar:#ffffff;--sun:#ffc94a;--onsun:#0a1b3d;--card:#2453b8;--soft:#dde9f5;
-  --f:"Atkinson Hyperlegible Next",Verdana,sans-serif;--fs:"Bricolage Grotesque","Trebuchet MS",sans-serif;--w:700;--ls:-.012em;
-  --lab:var(--f);--labtt:none;--labls:0;--sh:none;--blob:transparent;--grad:#12295a;
-  --th0:#12295a;--th1:#1b4a8a;--th2:#2a3f73;--th3:#12295a;--th4:#1b4a8a;--th5:#2a3f73;
-}
-[data-theme="ciel-nuit"]{
-  --bg:#13244a;--bgimg:none;--s:#13244a;--s2:#2b4379;--t:#f3f8fd;--m:#b9cbe8;--faint:#5c74a5;--hl:#f3f8fd;--l:#405a92;--bw:1px;
-  --a:#cfe3f8;--a2:#ffc94a;--lc:#b9cbe8;--on:#0a1b3d;--pbd:#2f4678;--r:12px;
-  --panel:#3d5b9b;--bar:#070e22;--sun:#ffc94a;--onsun:#0a1b3d;--card:#2453b8;--soft:#233c77;
-  --f:"Atkinson Hyperlegible Next",Verdana,sans-serif;--fs:"Bricolage Grotesque","Trebuchet MS",sans-serif;--w:700;--ls:-.012em;
-  --lab:var(--f);--labtt:none;--labls:0;--sh:none;--blob:transparent;--grad:#1a3163;
-  --th0:#1a3163;--th1:#24427f;--th2:#2f4678;--th3:#1a3163;--th4:#24427f;--th5:#2f4678;
+/* Noir : le thème du site. Fond noir, et chaque carte apporte sa couleur. */
+:root{--panel:var(--s2)}
+[data-theme="noir"]{
+  --bg:#000000;--bgimg:none;--s:#17171b;--s2:#232329;--t:#ffffff;--m:#b9b9c3;--faint:#55555f;--hl:#ffffff;--l:#3a3a42;--bw:1px;
+  --a:#ffffff;--a2:#ffc94a;--lc:#b9b9c3;--on:#000000;--pbd:#3a3a42;--r:18px;
+  --f:Figtree,system-ui,sans-serif;--fs:Sora,Figtree,system-ui,sans-serif;--w:800;--ls:-.045em;
+  --lab:var(--f);--labtt:none;--labls:0;--sh:none;--blob:transparent;--grad:#2350e8;
   color-scheme:dark;
 }
-[data-theme="verre"]{--bar:#141b31}
-
-/* les zones foncées (accueil, contact) : mêmes éléments, couleurs inversées */
-[data-theme="ciel"] .z-ink{--bg:#0a1b3d;--t:#ffffff;--m:#cfdcf0;--a:#ffffff;--on:#0a1b3d;--l:#33497a;--s2:#1c3160}
-[data-theme="ciel-nuit"] .z-ink{--bg:#070e22;--t:#ffffff;--m:#cfdcf0;--a:#cfe3f8;--on:#0a1b3d;--l:#33497a;--s2:#1c3160}
