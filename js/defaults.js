@@ -7,7 +7,7 @@ export const DEFAULT_PROFILE = {
   seeking: 'un stage en informatique, en Île-de-France',
   cvUrl: '',
   intro: 'Je m’appelle Amir, je suis étudiant en BTS CIEL : cybersécurité, informatique et réseaux.',
-  bio: 'Je code avec une IA et je ne le cache pas.\n\nJe décide de ce que l’appli doit faire, je la teste sur mon téléphone, et je cherche d’où vient le problème quand ça casse.',
+  bio: 'Je construis mes applis avec l’aide d’une IA. Je décide de ce qu’elles doivent faire, je les teste sur mon téléphone, et je cherche d’où vient le problème quand ça casse.',
   photo: '',
   email: '',
   github: 'https://github.com/awabeleperdu',
@@ -34,13 +34,13 @@ export const DEFAULT_CATEGORIES = [
 ];
 
 const at = 1798758000000;
-const base = { v: 3, kind: '', color: '', role: '', note: '', demo: '', tags: [], mode: 'none', code: '', inputs: '', html: '', url: '', sameOrigin: false, appUrl: '', link: '', visible: true, featured: false, cover: '', cover2: '', badges: [], badgeText: '', createdAt: at, updatedAt: at };
+const base = { v: 3, kind: '', role: '', note: '', demo: '', tags: [], mode: 'none', code: '', inputs: '', html: '', url: '', sameOrigin: false, appUrl: '', link: '', visible: true, featured: false, cover: '', cover2: '', badges: [], badgeText: '', createdAt: at, updatedAt: at };
 const T = (id, text) => ({ id, type: 'title', text });
 const P = (id, text) => ({ id, type: 'text', text });
 
 export const DEFAULT_PROJECTS = [
   {
-    ...base, id: 'stride-me', color: '#19d3dc', title: 'Stride Me', categoryId: 'web', order: 1, featured: true,
+    ...base, id: 'stride-me', title: 'Stride Me', categoryId: 'web', order: 1, featured: true,
     kind: 'Carnet de musculation',
     desc: 'Je décale une séance, tout le planning se réorganise. Sans pub ni abonnement.',
     demo: 'demo@stride-me.app, mot de passe stridemedemo',
@@ -51,7 +51,7 @@ export const DEFAULT_PROJECTS = [
       {
         id: 'b0', type: 'screens', items: [
           { src: 'assets/projets/stride-home.webp', label: 'Accueil', caption: 'La séance du jour, choisie par le planning. Un appui et ça démarre.' },
-          { src: 'assets/projets/stride-session.webp', label: 'Séance', caption: 'Chaque série se valide une par une. Un minuteur sonne à la fin du repos.' },
+          { src: 'assets/projets/stride-session.webp', label: 'Séance', caption: 'Chaque exercice a sa photo et son détail, dans l’ordre de la séance.' },
           { src: 'assets/projets/stride-calendar.webp', label: 'Planning', caption: 'Je déplace une séance d’un jour à l’autre, tout le reste du calendrier suit.' },
           { src: 'assets/projets/stride-progress.webp', label: 'Progrès', caption: 'Une courbe par exercice, pour voir tout de suite si je progresse ou si je stagne.' }
         ]
@@ -59,11 +59,11 @@ export const DEFAULT_PROJECTS = [
       T('b1', 'Le problème'), P('b2', 'Des pubs partout, des abonnements pour débloquer le minimum, et impossible de décaler une séance sans tout casser.'),
       T('b3', 'Mon rôle'), P('b4', 'J’ai décidé de chaque écran, testé sur mon téléphone et corrigé, pendant plusieurs semaines. Le code est écrit avec Claude : c’est un projet entièrement vibe codé.'),
       T('b5', 'Ce qui a cassé'), P('b6', 'Un menu admin qui n’apparaissait pas, et un cache qui gardait l’ancienne version du site. J’ai appris à chercher d’où vient le problème avant de demander une correction.'),
-      T('b7', 'Ce que j’en retiens'), P('b8', 'Gérer des comptes et une base Firebase, écrire des règles pour que chacun ne voie que ses données, et mettre un site en ligne de A à Z.')
+      T('b7', 'Ce que j’en retiens'), P('b8', 'Gérer des comptes et une base Firebase, écrire des règles pour que chacun ne voie que ses données, et mettre un site en ligne de A à Z.')
     ]
   },
   {
-    ...base, id: 'docline', color: '#3ddc84', title: 'Docline', categoryId: 'outils', order: 2, featured: true,
+    ...base, id: 'docline', title: 'Docline', categoryId: 'outils', order: 2, featured: true,
     kind: 'Comptes rendus de TP',
     desc: 'Je colle l’énoncé et le terminal, Docline fait la mise en page et sort un PDF ou un Word.',
     appUrl: 'https://awabeleperdu.github.io/docline/', link: 'https://github.com/awabeleperdu/docline',
@@ -77,21 +77,24 @@ export const DEFAULT_PROJECTS = [
     ]
   },
   {
-    ...base, id: 'lecture', color: '#6248f0', title: 'Lecture', categoryId: 'web', order: 3, featured: true,
+    ...base, id: 'lecture', title: 'Lecture', categoryId: 'web', order: 3, featured: true,
     kind: 'Livres et scans',
     desc: 'Mes livres sur mon téléphone, et je reprends exactement là où je me suis arrêté.',
     appUrl: 'https://awabeleperdu.github.io/EPUB/', link: 'https://github.com/awabeleperdu/EPUB',
     cover: 'assets/projets/lecture.webp',
     tags: ['JavaScript', 'PWA', 'GitHub Pages'],
     blocks: [
-      { id: 'b0', type: 'screens', items: [{ src: 'assets/projets/lecture.webp', label: 'Bibliothèque', caption: 'La bibliothèque, avec le livre à ouvrir en premier.' }] },
+      { id: 'b0', type: 'screens', items: [
+        { src: 'assets/projets/lecture.webp', label: 'Bibliothèque', caption: 'La bibliothèque, avec le livre à ouvrir en premier.' },
+        { src: 'assets/projets/lecture-page.webp', label: 'Page', caption: 'La page seule, sans rien autour.' }
+      ] },
       T('b1', 'Le problème'), P('b2', 'Je voulais lire mes livres et mes scans au même endroit, sur mon téléphone, sans perdre ma page.'),
       T('b3', 'Ce que fait l’appli'), P('b4', 'Elle copie les fichiers .epub et .cbz sur le téléphone et retient la position de lecture. Une liste « À lire » et des statistiques complètent le tout.'),
       T('b5', 'Ce que j’en retiens'), P('b6', 'Sur un téléphone, il n’y a pas de console : j’ai fait en sorte que chaque erreur s’affiche à l’écran.')
     ]
   },
   {
-    ...base, id: 'ma-journee', color: '#ff8a5c', title: 'Ma journée', categoryId: 'outils', order: 4,
+    ...base, id: 'ma-journee', title: 'Ma journée', categoryId: 'outils', order: 4,
     kind: 'Tâches et emploi du temps',
     desc: 'Mes tâches et mon emploi du temps Pronote, au même endroit.',
     link: 'https://github.com/awabeleperdu/ma-journee',
@@ -103,7 +106,7 @@ export const DEFAULT_PROJECTS = [
     ]
   },
   {
-    ...base, id: 'family-clean-hub', color: '#ff9ccf', title: 'Family Clean Hub', categoryId: 'web', order: 5,
+    ...base, id: 'family-clean-hub', title: 'Family Clean Hub', categoryId: 'web', order: 5,
     kind: 'Ménage en famille',
     desc: 'Le ménage de la famille, réparti chacun son tour.',
     tags: ['HTML', 'JavaScript'],
@@ -113,7 +116,7 @@ export const DEFAULT_PROJECTS = [
     ]
   },
   {
-    ...base, id: 'ultron', color: '#c7f04a', title: 'ULTRON', categoryId: 'ecole', order: 6,
+    ...base, id: 'ultron', title: 'ULTRON', categoryId: 'ecole', order: 6,
     kind: 'Projet de NSI au lycée',
     desc: 'Un robot qui repère une balle.',
     tags: ['Python'],

@@ -1,7 +1,7 @@
 # Portfolio
 
-Un portfolio en forme de portefeuille : une carte de couleur par projet, une pour moi, une pour me contacter. On touche une carte, elle s'ouvre en grand.
-Un espace admin permet de changer les textes, les projets, les couleurs et le CV.
+Un portfolio sobre, qui se lit d'un trait : une phrase, ce que je cherche, trois projets, le contact.
+Un espace admin permet de changer les textes, les projets, les captures et le CV.
 Certains projets (Python, pages HTML) **tournent directement dans le navigateur**.
 Site statique : aucun build, il se publie tel quel sur **GitHub Pages**.
 
@@ -39,7 +39,7 @@ Pour tester sur ton ordinateur : `python -m http.server 8000`, puis http://local
 
 ## Pages
 
-- `index.html` : le portefeuille. Chaque carte a son lien direct (`#docline`, `#contact`…) et le bouton Retour la referme
+- `index.html` : tout le portfolio sur une page (`#projets`, `#a-propos`, `#contact`, et `#docline` pour aller droit à un projet)
 - `projet.html?id=…` : la page d'un projet, avec la zone d'essai pour ceux qui tournent dans le navigateur
 - `projets.html` et `contact.html` renvoient vers `index.html` (anciens liens)
 
@@ -51,11 +51,11 @@ Pour tester sur ton ordinateur : `python -m http.server 8000`, puis http://local
 
 La bibliothèque Firebase n'est chargée que dans l'admin et l'éditeur. C'est ce qui rend le site rapide sur téléphone.
 
-## Garder le site lisible
+## Garder le site sobre
 
-- Une phrase d'accueil de moins de 10 mots. Ce que tu cherches s'affiche sur la carte bleue.
-- 3 projets mis en avant, une carte chacun. Les autres vont dans « Mes autres projets ».
-- Une couleur par appli (Admin → projet → Couleur de la carte). Le bleu est pris par ta carte, le jaune par le contact.
-- Une phrase par projet sur la carte. Le reste va dans les lignes à déplier : chaque bloc « Titre » en crée une.
+- Une phrase d'accueil de moins de 10 mots, et ce que tu cherches juste en dessous, avec tes dates.
+- 3 projets mis en avant. Les autres vont dans la liste « Autres projets ».
+- Une seule police, du noir et du blanc. La couleur vient des captures : mets-en de belles, en 780 px de large minimum.
+- Chaque bloc « Titre » d'un projet ouvre une partie de sa page. Deux ou trois phrases par partie suffisent.
 
-Le code du portefeuille : `js/cards.js` (contenu des cartes), `js/wallet.js` (ouverture et fermeture), `css/site.css`.
+Le code : `js/view.js` (ce qui s'affiche), `css/site.css` (la mise en page), `css/themes.css` (noir et blanc).

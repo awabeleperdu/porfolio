@@ -3,7 +3,7 @@ import { h, clear, $, uid, slugify, downloadText } from './dom.js';
 import { fail, explain } from './errors.js';
 import { toast, switchEl } from './ui.js';
 import { getStore, mediaRefs } from './store.js';
-import { THEMES } from './theme.js';
+import { THEMES, themeKey } from './theme.js';
 import { analyzeFile, MAX_DOC } from './analyze.js';
 import { markdownToBlocks } from './markdown.js';
 import { readText } from './dom.js';
@@ -299,12 +299,12 @@ async function categoriesTab(el) {
 /* ───────────── thèmes ───────────── */
 async function themesTab(el) {
   const profile = await store.getProfile();
-  el.append(head('Thèmes', 'Le thème change le fond et les polices. La couleur de chaque carte se règle dans le projet.'));
+  el.append(head('Thèmes', 'Deux versions du même site : noir ou blanc.'));
   const grid = h('div', { class: 'theme-grid' });
   const paint = () => {
     clear(grid);
     Object.entries(THEMES).forEach(([k, t]) => {
-      const on = profile.theme === k;
+      const on = themeKey(profile.theme) === k;
       grid.append(h('button', { type: 'button', class: 'theme-card', 'aria-pressed': String(on), onClick: async () => {
         const prev = profile.theme;
         profile.theme = k;
@@ -375,7 +375,7 @@ async function profileTab(el) {
     h('div', { class: 'grid2' }, text('name', 'Nom affiché'), text('role', 'Ligne sous ton nom', { ph: 'Étudiant en BTS CIEL' })),
     text('headline', 'Grande phrase d’accueil', { hint: 'Une seule idée, moins de 10 mots.' }),
     text('intro', 'Phrase d’introduction', { area: true, rows: 2, hint: 'Courte et précise : ce que tu fais, avec quoi.' }),
-    text('seeking', 'Je cherche… (sur ta carte bleue)', { ph: 'un stage en informatique, du 24 mai au 2 juillet', hint: 'Ajoute tes dates : c’est la première chose qu’on veut savoir. Vide = caché.' }),
+    text('seeking', 'Je cherche… (juste sous ta phrase d’accueil)', { ph: 'un stage en informatique, du 24 mai au 2 juillet', hint: 'Ajoute tes dates : c’est la première chose qu’on veut savoir. Vide = caché.' }),
     text('bio', 'Comment je travaille', { area: true, rows: 5 })));
 
   const cvState = h('p', { class: 'muted' });
@@ -399,11 +399,10 @@ async function profileTab(el) {
   const cvField = () => h('div', { class: 'field' }, h('span', null, 'Ton CV (PDF, 650 Ko max)'), cvFile, cvUrlIn, cvState, cvErr, cvRm);
 
   el.append(h('section', { class: 'ad-card' },
-    h('h2', null, 'Contact (verso de la carte)'),
+    h('h2', null, 'Contact'),
     h('div', { class: 'grid2' }, text('email', 'Email', { type: 'email' }), text('phone', 'Téléphone', { hint: 'Laisse vide pour ne pas l’afficher.' })),
     h('div', { class: 'grid2' }, text('github', 'GitHub', { ph: 'github.com/…' }), text('linkedin', 'LinkedIn', { ph: 'linkedin.com/in/…' })),
-    cvField(),
-    text('cardCode', 'Petit code décoratif sur la carte', { ph: '031' })));
+    cvField()));
 
   /* compétences */
   const skillsBox = h('div', { class: 'skills-ed' });

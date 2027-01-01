@@ -5,8 +5,8 @@
 - **Projets** : dépose un fichier `.py` ou `.html` sur la zone, le site l'analyse (modules utilisés, clé d'API, etc.) et crée le projet.
   Les boutons ouvrent l'éditeur : blocs titre, texte, image, vidéo (lien), code, bouton, projet exécutable. Glisse-les ou touche-les. Aperçu, Publier/Dépublier, Ctrl+S.
 - **Markdown (.md)** : dépose un `.md` (README, notes) sur la zone de l'admin, ou utilise « Importer un fichier .md » / « Coller du Markdown » dans l'éditeur. Titres, listes, code, citations, séparateurs, liens et images en https:// deviennent des blocs modifiables. Un `# Titre` donne le titre du projet, le premier paragraphe la description. Les images locales (`img/x.png`) sont ignorées : ajoute-les avec un bloc Image.
-- **Carte d'un projet** : dans l'éditeur, onglet Projet, choisis la couleur de la carte et remplis « C'est quoi ? » (3 ou 4 mots). Chaque bloc Titre devient une ligne à déplier. Active « Mettre en avant » pour lui donner sa propre carte.
-- **Catégories**, **Thèmes** (le fond et la police du site ; les cartes gardent leurs couleurs), **Profil et site** (photo, bio, compétences, coordonnées, CV, sections affichées, export/import JSON).
+- **Page d'un projet** : dans l'éditeur, onglet Projet, remplis « C'est quoi ? » (3 ou 4 mots). Chaque bloc Titre ouvre une partie. Active « Mettre en avant » pour l'afficher en grand sur l'accueil (3 projets, pas plus).
+- **Catégories**, **Thèmes** (noir ou blanc), **Profil et site** (photo, bio, compétences, coordonnées, CV, sections affichées, export/import JSON).
 - **Aide et Python** : guide, diagnostic de connexion, ton UID.
 
 ## 4. Ce qui tourne dans le navigateur
@@ -29,7 +29,7 @@ Pour un projet qui a besoin d'un serveur ou de matériel : mets une vidéo (YouT
 
 ## 6. Créer ton propre thème
 
-Dans `css/themes.css`, copie un bloc `[data-theme="..."]`, change son nom et les couleurs,
+Dans `css/themes.css`, copie le bloc `[data-theme="blanc"]`, change son nom et les couleurs,
 puis ajoute-le dans la liste `THEMES` en haut de `js/theme.js`.
 
 ## 7. Donner ce portfolio à quelqu'un d'autre

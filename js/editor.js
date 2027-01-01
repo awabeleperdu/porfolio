@@ -4,8 +4,8 @@ import { h, clear, $, readText, slugify } from './dom.js';
 import { fail } from './errors.js';
 import { toast, switchEl } from './ui.js';
 import { getStore } from './store.js';
-import { THEMES, applyTheme, themePicker } from './theme.js';
-import { blankProject, makeBlock, MODE_LABELS, BADGES, CARD_COLORS } from './model.js';
+import { applyTheme, themeKey, themePicker } from './theme.js';
+import { blankProject, makeBlock, MODE_LABELS, BADGES } from './model.js';
 import { BLOCK_TYPES, renderBlock } from './render.js';
 import { initTheme } from './theme.js';
 import { markdownToBlocks } from './markdown.js';
@@ -40,8 +40,8 @@ async function start() {
 async function load() {
   const id = new URLSearchParams(location.search).get('id');
   const profile = await store.getProfile();
-  previewTheme = THEMES[profile.theme] ? profile.theme : 'noir';
-  initTheme({ theme: 'pro', visitorThemes: false });
+  previewTheme = themeKey(profile.theme);
+  initTheme({ theme: 'blanc' });
   cats = await store.listCategories();
   if (id) {
     const found = await store.getProject(id);
@@ -443,18 +443,6 @@ function badgePicker() {
     field('Badge perso (optionnel)', textIn(p.badgeText, (v) => { p.badgeText = v; touch(); }, { placeholder: 'ex. Hackathon 2026', maxlength: '40' })));
 }
 
-// Couleur de la carte : quelques teintes sûres, ou n'importe laquelle
-function colorField() {
-  const pick = h('input', { type: 'color', value: p.color || '#19d3dc', 'aria-label': 'Autre couleur' });
-  const row = h('div', { class: 'color-row' });
-  const paint = () => [...row.querySelectorAll('button')].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === p.color)));
-  CARD_COLORS.forEach((c) => row.append(h('button', { type: 'button', 'data-c': c, style: { background: c }, 'aria-label': 'Couleur ' + c, onClick: () => { p.color = c; pick.value = c; touch(); paint(); } })));
-  pick.addEventListener('input', () => { p.color = pick.value; touch(); paint(); });
-  row.append(pick);
-  paint();
-  return h('div', { class: 'field' }, h('span', null, 'Couleur de la carte'), row);
-}
-
 function projectPanel() {
   const box = h('div', { class: 'ed-panel' });
   const cat = h('select', null, h('option', { value: '' }, '— aucune —'), cats.map((c) => h('option', { value: c.id, selected: c.id === p.categoryId }, c.label)));
@@ -477,7 +465,6 @@ function projectPanel() {
     h('h2', { class: 'ad-h2' }, 'Le projet'),
     field('Catégorie', cat),
     field('C’est quoi ? (3 ou 4 mots)', textIn(p.kind, (v) => { p.kind = v; touch(); }, { placeholder: 'Carnet de musculation', maxlength: '40' }), 'Affiché juste sous le nom du projet.'),
-    colorField(),
     field('Description courte', areaIn(p.desc, (v) => { p.desc = v; touch(); }, 3), 'Une phrase, deux au maximum.'),
     field('Petite ligne en dessous', textIn(p.note || p.role, (v) => { p.note = v; p.role = ''; touch(); }, { placeholder: 'Marche hors ligne, sans compte.' }), 'Un détail concret : techno, compte de démo…'),
     field('Adresse de l’appli', textIn(p.appUrl, (v) => { p.appUrl = v; touch(); }, { type: 'url', placeholder: 'https://awabeleperdu.github.io/…' }), 'Affiche le bouton « Ouvrir l’appli ».'),

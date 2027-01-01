@@ -29,6 +29,9 @@ const OLD_PROFILE = {
   theme: 'nuit'
 };
 
+// texte livré avec la version précédente, remplacé seulement s'il est resté tel quel
+const OLD_BIO = 'Je code avec une IA et je ne le cache pas.\n\nJe décide de ce que l’appli doit faire, je la teste sur mon téléphone, et je cherche d’où vient le problème quand ça casse.';
+
 // ancien identifiant → [ancien titre, identifiant qui le remplace (ou null : retiré)]
 const OLD_PROJECTS = {
   lecture: ['Lecture', 'lecture'],
@@ -50,6 +53,7 @@ function same(a, b) {
 export function upgradeProfile(p) {
   const out = { ...DEFAULT_PROFILE, ...(p || {}) };
   delete out.highlight; // n'est plus utilisé
+  if (out.bio === OLD_BIO) out.bio = DEFAULT_PROFILE.bio;
   if (out.v >= DATA_VERSION) return out;
   for (const k of Object.keys(OLD_PROFILE)) if (same(out[k], OLD_PROFILE[k])) out[k] = DEFAULT_PROFILE[k];
   return out;

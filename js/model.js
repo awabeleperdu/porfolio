@@ -8,7 +8,6 @@ export function blankProject(over = {}) {
     categoryId: '',
     desc: '',
     kind: '',
-    color: '',
     role: '',
     note: '',
     demo: '',
@@ -80,5 +79,3 @@ export function badgeRow(p) {
   return out.length ? h('div', { class: 'pbadges' }, out) : null;
 }
 
-// Teintes proposées pour les cartes de projet (la couleur du texte s'adapte toute seule).
-export const CARD_COLORS = ['#19d3dc', '#3ddc84', '#6248f0', '#ff8a5c', '#ff9ccf', '#c7f04a', '#4aa8ff', '#e5383b'];

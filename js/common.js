@@ -30,5 +30,6 @@ const setText = (el, t) => { if (el && el.textContent !== t) el.textContent = t;
 
 export function fillChrome(profile) {
   initTheme(profile);
+  setText($('#top-name'), profile.name || 'Portfolio');
   setText($('#footer-name'), '© ' + new Date().getFullYear() + ' ' + (profile.name || ''));
 }

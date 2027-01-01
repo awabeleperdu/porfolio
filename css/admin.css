@@ -228,7 +228,3 @@ body.dragging .ed-gap span{display:block}
 .todo-card{margin-bottom:16px}
 .dz{margin-bottom:16px}
 
-.color-row{display:flex;flex-wrap:wrap;gap:8px}
-.color-row button{width:44px;height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer}
-.color-row button[aria-pressed="true"]{border-color:var(--at);outline:2px solid var(--as);outline-offset:-4px}
-.color-row input{width:60px;height:44px;padding:2px;border-radius:12px}
